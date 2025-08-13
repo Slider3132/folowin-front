@@ -1,17 +1,17 @@
-import authRoute from './authRoute'
-import type { Routes } from '@/@types/routes'
+import type { Routes } from '@/@types/routes';
+import authRoute from './authRoute';
 
 export const protectedRoutes: Routes = {
-    '/home': {
-        key: 'home',
-        authority: [],
-        meta: {
-            pageBackgroundType: 'plain',
-            pageContainerType: 'contained',
-        },
+  '/dashboard': {
+    key: 'dashboard',
+    authority: [],
+    meta: {
+      pageBackgroundType: 'plain',
+      pageContainerType: 'contained',
     },
-}
+  },
+};
 
-export const publicRoutes: Routes = {}
+export const publicRoutes: Routes = {};
 
-export const authRoutes = authRoute
+export const authRoutes = authRoute;

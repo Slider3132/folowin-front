@@ -1,38 +1,30 @@
-import ApiService from './ApiService'
+import { bffHttp } from '@/http';
 
 export async function apiGetNotificationCount() {
-    return ApiService.fetchDataWithAxios<{
-        count: number
-    }>({
-        url: '/notifications/count',
-        method: 'get',
-    })
+  return bffHttp.get<{
+    count: number;
+  }>('/notifications/count');
 }
 
 export async function apiGetNotificationList() {
-    return ApiService.fetchDataWithAxios<
-        {
-            id: string
-            target: string
-            description: string
-            date: string
-            image: string
-            type: number
-            location: string
-            locationLabel: string
-            status: string
-            readed: boolean
-        }[]
-    >({
-        url: '/notifications',
-        method: 'get',
-    })
+  return bffHttp.get<
+    {
+      id: string;
+      target: string;
+      description: string;
+      date: string;
+      image: string;
+      type: number;
+      location: string;
+      locationLabel: string;
+      status: string;
+      readed: boolean;
+    }[]
+  >('/notifications');
 }
 
 export async function apiGetSearchResult<T>(params: { query: string }) {
-    return ApiService.fetchDataWithAxios<T>({
-        url: '/search',
-        method: 'get',
-        params,
-    })
+  return bffHttp.get<T>('/search', {
+    params,
+  });
 }

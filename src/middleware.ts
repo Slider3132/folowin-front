@@ -1,4 +1,5 @@
 import NextAuth from 'next-auth';
+import { NextResponse } from 'next/server';
 
 import appConfig from '@/configs/app.config';
 import authConfig from '@/configs/auth.config';
@@ -10,59 +11,73 @@ import { REDIRECT_URL_KEY } from '@/constants/app.constant';
 
 const { auth } = NextAuth(authConfig);
 
-const publicRoutes = Object.entries(_publicRoutes).map(([key]) => key);
-const authRoutes = Object.entries(_authRoutes).map(([key]) => key);
+const publicRoutes = Object.keys(_publicRoutes);
+const authRoutes = Object.keys(_authRoutes);
 
-const apiAuthPrefix = `${appConfig.apiPrefix}/auth`;
+const apiPrefix = appConfig.apiPrefix; // наприклад, '/api'
+const apiAuthPrefix = `${apiPrefix}/auth`;
+
+function normPath(p: string) {
+  return p.replace(/\/+$/, '') || '/';
+}
 
 export default auth((req) => {
+  if (req.method === 'OPTIONS') return NextResponse.next();
+
   const { nextUrl } = req;
+  const pathname = normPath(nextUrl.pathname);
   const isSignedIn = !!req.auth;
 
-  const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
-  const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
-  const isAuthRoute = authRoutes.includes(nextUrl.pathname);
+  const isApiRoute = pathname.startsWith(apiPrefix);
+  const isApiAuthRoute = pathname.startsWith(apiAuthPrefix);
+  const isPublicRoute = publicRoutes.includes(pathname);
+  const isAuthRoute = authRoutes.includes(pathname);
 
-  /** Skip auth middleware for api routes */
-  if (isApiAuthRoute) return;
+  // 1) API: скіпаємо /api/auth, інші /api — віддаємо 401 JSON, без редіректів
+  if (isApiRoute) {
+    if (isApiAuthRoute) return; // пропускаємо
+    if (!isSignedIn) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    // (опц.) тут можна перевіряти ролі для /api, якщо треба
+    return; // авторизовані API — пропускаємо
+  }
 
+  // 2) Якщо це auth-роут (login/…)
   if (isAuthRoute) {
     if (isSignedIn) {
-      /** Redirect to authenticated entry path if signed in & path is auth route */
-      return Response.redirect(
+      return NextResponse.redirect(
         new URL(appConfig.authenticatedEntryPath, nextUrl)
       );
     }
-    return;
+    return; // пускаємо на /auth/* анонімних
   }
 
-  /** Redirect to authenticated entry path if signed in & path is public route */
+  // 3) Захищені сторінки: редіректимо неавторизованих на логін
   if (!isSignedIn && !isPublicRoute) {
     let callbackUrl = nextUrl.pathname;
-    if (nextUrl.search) {
-      callbackUrl += nextUrl.search;
-    }
+    if (nextUrl.search) callbackUrl += nextUrl.search;
 
-    return Response.redirect(
-      new URL(
-        `${appConfig.unAuthenticatedEntryPath}?${REDIRECT_URL_KEY}=${callbackUrl}`,
-        nextUrl
-      )
+    const url = new URL(
+      `${appConfig.unAuthenticatedEntryPath}?${REDIRECT_URL_KEY}=${encodeURIComponent(callbackUrl)}`,
+      nextUrl
     );
+    return NextResponse.redirect(url);
   }
 
-  /** Uncomment this and `import { protectedRoutes } from '@/configs/routes.config'` if you want to enable role based access */
-  // if (isSignedIn && nextUrl.pathname !== '/access-denied') {
-  //     const routeMeta = protectedRoutes[nextUrl.pathname]
-  //     const includedRole = routeMeta?.authority.some((role) => req.auth?.user?.authority.includes(role))
-  //     if (!includedRole) {
-  //         return Response.redirect(
-  //             new URL('/access-denied', nextUrl),
-  //         )
-  //     }
+  // 4) (Опц.) Ролі для сторінок
+  // if (isSignedIn && pathname !== '/access-denied') {
+  //   const routeMeta = _protectedRoutes[pathname];
+  //   const need = routeMeta?.authority ?? [];
+  //   const have = req.auth?.user?.roles ?? [];
+  //   const ok = need.length === 0 || need.some(r => have.includes(r));
+  //   if (!ok) return NextResponse.redirect(new URL('/access-denied', nextUrl));
   // }
+
+  return; // пропускаємо все інше
 });
 
 export const config = {
-  matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/', '/(api)(.*)'],
+  // Не чіпаємо /api тут (ми самі обробляємо всередині по префіксу)
+  matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/'],
 };

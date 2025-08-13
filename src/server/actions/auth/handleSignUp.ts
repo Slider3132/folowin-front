@@ -1,19 +1,18 @@
-'use server'
+'use server';
 
-import type { SignUpCredential } from '@/@types/auth'
+import type { SignUpDto } from '@/@types/auth';
+import { apiSignUp } from '@/services/AuthService';
 
-export const onSignUpWithCredentials = async ({
-    email,
-    userName,
-}: SignUpCredential) => {
-    try {
-        /** Pretend create user */
-        return {
-            email,
-            userName,
-            id: userName,
-        }
-    } catch (error) {
-        throw error
+export const onSignUpWithCredentials = async (values: SignUpDto) => {
+  try {
+    const tokens = await apiSignUp(values);
+    return {
+      tokens,
+    };
+  } catch (error: any) {
+    if (error.response.data) {
+      return { ...error.response.data };
     }
-}
+    throw error;
+  }
+};

@@ -1,61 +1,62 @@
+import { User } from './user.type';
+
 export type SignInCredential = {
-    email: string
-    password: string
-}
+  email: string;
+  password: string;
+};
 
-export type SignInResponse = {
-    token: string
-    user: {
-        userId: string
-        userName: string
-        authority: string[]
-        avatar: string
-        email: string
-    }
-}
+export type SignInResponse = User & {
+  password: string;
+};
 
-export type SignUpResponse = {
-    status: string
-    message: string
-}
+export type AuthResponse = {
+  accessToken: string;
+  refreshToken: string;
+};
 
-export type SignUpCredential = {
-    userName: string
-    email: string
-    password: string
-}
+export type SignUpDto = Omit<User, ''> & {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+};
 
 export type ForgotPassword = {
-    email: string
-}
+  email: string;
+};
 
 export type ResetPassword = {
-    newPassword: string
-    confirmPassword: string
-    token: string
-}
+  newPassword: string;
+  confirmPassword: string;
+  token: string;
+};
 
-export type AuthRequestStatus = 'success' | 'failed' | ''
+export type AuthRequestStatus = 'success' | 'failed' | '';
 
 export type AuthResult = Promise<{
-    status: AuthRequestStatus
-    message: string
-}>
-
-export type User = {
-    userId?: string | null
-    avatar?: string | null
-    userName?: string | null
-    email?: string | null
-    authority?: string[]
-}
+  status: AuthRequestStatus;
+  message: string;
+}>;
 
 export type Token = {
-    accessToken: string
-    refereshToken?: string
-}
+  accessToken: string;
+  refereshToken?: string;
+};
 
 export type OauthSignInCallbackPayload = {
-    onSignIn: (tokens: Token, user?: User) => void
-    redirect: () => void
+  onSignIn: (tokens: Token, user?: User) => void;
+  redirect: () => void;
+};
+
+export interface BffLoginResponse {
+  accessToken: string;
+  accessExp?: number;
 }
+
+export interface BffRefreshResponse {
+  accessToken: string;
+  accessExp?: number;
+}
+
+export type BffLogoutResponse = { success: true };
