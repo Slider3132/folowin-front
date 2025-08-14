@@ -1,7 +1,7 @@
-import type { CommonProps } from '@/@types/common'
+import type { CommonProps } from '@/types/common';
 
 const PreLoginLayout = ({ children }: CommonProps) => {
-    return <div className="flex flex-auto flex-col h-[100vh]">{children}</div>
-}
+  return <div className="flex flex-auto flex-col h-[100vh]">{children}</div>;
+};
 
-export default PreLoginLayout
+export default PreLoginLayout;

@@ -9,6 +9,7 @@ export const API = {
     SIGN_UP: `${AUTH}/register`,
     REFRESH: `${AUTH}/refresh`,
     LOGIN_GOOGLE: `${AUTH}/google`,
+    LOGOUT: `${AUTH}/logout`,
   },
   USER: {
     BASE: USER,

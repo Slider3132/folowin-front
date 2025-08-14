@@ -4,14 +4,13 @@ import Logo from '@/components/template/Logo';
 import VerticalMenuContent from '@/components/template/VerticalMenuContent';
 import ScrollBar from '@/components/ui/ScrollBar';
 import appConfig from '@/configs/app.config';
+import useNavigation from '@/hooks/useNavigation';
+import useTheme from '@/hooks/useTheme';
 import classNames from '@/utils/classNames';
-import useNavigation from '@/utils/hooks/useNavigation';
-import useTheme from '@/utils/hooks/useTheme';
 import queryRoute from '@/utils/queryRoute';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import type { Mode } from '@/@types/theme';
 import {
   HEADER_HEIGHT,
   LOGO_X_GUTTER,
@@ -20,6 +19,7 @@ import {
   SIDE_NAV_WIDTH,
 } from '@/constants/theme.constant';
 import { useAuthUser } from '@/queries/user/queries';
+import type { Mode } from '@/types/theme';
 
 type SideNavProps = {
   translationSetup?: boolean;

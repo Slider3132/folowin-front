@@ -1,8 +1,8 @@
 'use client';
 
 import appConfig from '@/configs/app.config';
+import useNavigation from '@/hooks/useNavigation';
 import { useAuthUser } from '@/queries/user/queries';
-import useNavigation from '@/utils/hooks/useNavigation';
 import queryRoute from '@/utils/queryRoute';
 import { usePathname } from 'next/navigation';
 import HorizontalMenuContent from './HorizontalMenuContent';

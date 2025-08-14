@@ -1,147 +1,90 @@
-import type { SignInCredential, SignInResponse } from '@/@types/auth';
-import { http } from '@/http';
-import { refreshAccessToken } from '@/server/actions/auth/handleRefresh';
-import { apiSignGoogle, apiSignIn } from '@/services/AuthService';
-import { decodeJwtExp } from '@/utils/jwt';
 import type { NextAuthConfig } from 'next-auth';
-import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
-import { API } from './api.routes.config';
 
-const CLOCK_SKEW_SEC = 60;
+// Временное хранение токенов для передачи в redirect
+let oauthTokens: { accessToken: string; refreshToken: string } | null = null;
 
 export default {
-  session: { strategy: 'jwt' },
-
   providers: [
     Google({
       clientId: process.env.GOOGLE_AUTH_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_AUTH_CLIENT_SECRET!,
     }),
-
-    Credentials({
-      name: 'credentials',
-      credentials: {
-        email: {
-          label: 'Email:',
-          type: 'text',
-          placeholder: 'Enter your username',
-        },
-        password: { label: 'Password', type: 'password' },
-      },
-      async authorize(credentials) {
-        try {
-          const { accessToken, refreshToken } = await apiSignIn(
-            credentials as SignInCredential
-          );
-          if (!accessToken) return null;
-
-          // ⬇️ беремо профіль через наш http-клієнт (Bearer)
-          const user = await http.get<SignInResponse>(API.USER.PROFILE, {
-            headers: { Authorization: `Bearer ${accessToken}` },
-          });
-
-          return {
-            id: user.id,
-            email: user.email,
-            avatar: user.avatar,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            roles: user.roles,
-            accessToken,
-            refreshToken,
-          };
-        } catch {
-          return null;
-        }
-      },
-    }),
   ],
 
   callbacks: {
-    async signIn({ user, account }) {
-      if (account?.provider === 'google') {
-        const { accessToken, refreshToken, ...data } = await apiSignGoogle(
-          account.access_token!
-        );
+    async signIn({ account }) {
+      if (account?.provider === 'google' && account.access_token) {
+        try {
+          const response = await fetch(
+            `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/auth/sign-in-google`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+              },
+              body: JSON.stringify({ access_token: account.access_token }),
+            }
+          );
 
-        user.accessToken = accessToken;
-        user.refreshToken = refreshToken;
-        user.id = data.id!;
-        user.email = data.email!;
-        user.firstName = data.firstName!;
-        user.lastName = data.lastName!;
-        user.roles = data.roles!;
-      }
-      return true;
-    },
+          if (!response.ok) {
+            console.error('OAuth API request failed:', response.status);
+            return false;
+          }
 
-    async jwt({ user, token, session, trigger }) {
-      // прибираємо зайві поля від стандартної схеми
-      delete (token as any).name;
-      delete (token as any).picture;
-      delete (token as any).sub;
+          const data = await response.json();
 
-      // manual update з клієнта: синхронізуємо user у токені
-      if (trigger === 'update' && session?.user) {
-        token.user = {
-          id: session.user.id!,
-          email: session.user.email!,
-          firstName: session.user.firstName!,
-          lastName: session.user.lastName!,
-          roles: session.user.roles,
-        };
-      }
+          // Сохраняем токены для использования в redirect
+          if (data.success && data.accessToken && data.refreshToken) {
+            oauthTokens = {
+              accessToken: data.accessToken,
+              refreshToken: data.refreshToken,
+            };
+          }
 
-      // Перша ітерація після логіну — переносимо все в токен
-      if (user) {
-        const u = user as any;
-        token.accessToken = u.accessToken;
-        token.refreshToken = u.refreshToken;
-        token.accessTokenExp = u.accessToken
-          ? decodeJwtExp(u.accessToken)
-          : undefined;
-
-        token.user = {
-          id: u.id,
-          email: u.email,
-          firstName: u.firstName,
-          lastName: u.lastName,
-          roles: u.roles,
-        };
-        return token;
-      }
-
-      // Якщо є refresh і access — перевіряємо exp та оновлюємо за потреби
-      if (token.refreshToken && token.accessToken) {
-        const now = Math.floor(Date.now() / 1000);
-        const exp = token.accessTokenExp as number | undefined;
-
-        if (exp && now >= exp - CLOCK_SKEW_SEC) {
-          // всередині викликається Nest /auth/refresh і повертається оновлений JWT
-          const updated = await refreshAccessToken(token as any);
-          return updated as any;
+          return data.success === true;
+        } catch (error) {
+          console.error('Error during OAuth sign-in:', error);
+          return false;
         }
-        // якщо exp невідомий — залишаємо як є (клієнт доб'є по 401)
+      }
+      return account?.provider === 'google';
+    },
+    async jwt() {
+      return {};
+    },
+    async session({ session }) {
+      return session;
+    },
+    async redirect({ url, baseUrl }) {
+      // Если это редирект на dashboard и у нас есть OAuth токены
+      if (
+        (url.includes('/dashboard') || url === `${baseUrl}/dashboard`) &&
+        oauthTokens
+      ) {
+        const successUrl = new URL('/api/auth/oauth-success', baseUrl);
+        successUrl.searchParams.set('accessToken', oauthTokens.accessToken);
+        successUrl.searchParams.set('refreshToken', oauthTokens.refreshToken);
+
+        // Очищаем токены
+        oauthTokens = null;
+
+        return successUrl.toString();
       }
 
-      return token;
-    },
+      // Если это относительная ссылка, делаем абсолютной
+      if (url.startsWith('/')) {
+        return `${baseUrl}${url}`;
+      }
 
-    async session({ session, token }) {
-      const u = (token as any).user;
-      return {
-        ...session,
-        user: {
-          id: u?.id ?? '',
-          email: u?.email ?? '',
-          firstName: u?.firstName ?? '',
-          lastName: u?.lastName ?? '',
-          roles: u?.roles ?? [],
-        },
-      };
+      // Если домен совпадает, возвращаем как есть
+      if (new URL(url).origin === baseUrl) {
+        return url;
+      }
+
+      // По умолчанию на главную
+      return baseUrl;
     },
   },
-
-  // (опційно) events.signOut → повідомити Nest /auth/logout з refreshToken
 } satisfies NextAuthConfig;

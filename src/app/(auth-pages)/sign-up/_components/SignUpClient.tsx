@@ -4,7 +4,7 @@ import type { OnSignUpPayload } from '@/components/auth/SignUp';
 import SignUp from '@/components/auth/SignUp';
 import Notification from '@/components/ui/Notification';
 import toast from '@/components/ui/toast';
-import { onSignUpWithCredentials } from '@/server/actions/auth/handleSignUp';
+import { authBffService } from '@/services/auth/AuthBffService';
 import { useRouter } from 'next/navigation';
 
 const SignUpClient = () => {
@@ -17,7 +17,7 @@ const SignUpClient = () => {
   }: OnSignUpPayload) => {
     try {
       setSubmitting(true);
-      const result = await onSignUpWithCredentials(values);
+      const result = await authBffService.signUp(values);
       if ('error' in result) {
         throw result;
       }

@@ -1,83 +1,123 @@
-import NextAuth from 'next-auth';
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
 import appConfig from '@/configs/app.config';
-import authConfig from '@/configs/auth.config';
 import {
   authRoutes as _authRoutes,
+  protectedRoutes as _protectedRoutes,
   publicRoutes as _publicRoutes,
 } from '@/configs/routes.config';
-import { REDIRECT_URL_KEY } from '@/constants/app.constant';
+import { COOKIES_KEY, REDIRECT_URL_KEY } from '@/constants/app.constant';
+import { HttpMethods, type RouteHandler } from '@/types/middleware';
+import {
+  buildRedirectUrl,
+  extractFullUrl,
+  hasRequiredRole,
+  routeUtils,
+} from '@/utils/middleware.utils';
 
-const { auth } = NextAuth(authConfig);
+const publicRoutes = new Set(Object.keys(_publicRoutes));
+const authRoutes = new Set(Object.keys(_authRoutes));
+const protectedRoutes = new Set(Object.keys(_protectedRoutes));
 
-const publicRoutes = Object.keys(_publicRoutes);
-const authRoutes = Object.keys(_authRoutes);
-
-const apiPrefix = appConfig.apiPrefix; // наприклад, '/api'
-const apiAuthPrefix = `${apiPrefix}/auth`;
-
-function normPath(p: string) {
-  return p.replace(/\/+$/, '') || '/';
+function normalizePath(path: string): string {
+  return path.replace(/\/+$/, '') || '/';
 }
 
-export default auth((req) => {
-  if (req.method === 'OPTIONS') return NextResponse.next();
+function isUserAuthenticated(request: NextRequest): boolean {
+  const accessToken = request.cookies.get(COOKIES_KEY.ACCESS_TOKEN)?.value;
+  const refreshToken = request.cookies.get(COOKIES_KEY.REFRESH_TOKEN)?.value;
+  return !!(accessToken || refreshToken);
+}
+
+const handleAuthRoute: RouteHandler = (pathname, isSignedIn, nextUrl) => {
+  if (!routeUtils.isAuthRoute(pathname, authRoutes)) return undefined;
+
+  if (isSignedIn) {
+    return NextResponse.redirect(
+      new URL(appConfig.authenticatedEntryPath, nextUrl)
+    );
+  }
+
+  return undefined;
+};
+
+const handleProtectedRoute: RouteHandler = (pathname, isSignedIn, nextUrl) => {
+  // Skip if user is already authenticated
+  if (isSignedIn) return undefined;
+
+  // Skip auth routes - they should be handled by handleAuthRoute
+  if (routeUtils.isAuthRoute(pathname, authRoutes)) return undefined;
+
+  // Skip public routes
+  if (routeUtils.isPublicRoute(pathname, publicRoutes)) return undefined;
+
+  // Don't redirect if we're already on the login page to prevent loops
+  if (pathname === appConfig.unAuthenticatedEntryPath) return undefined;
+
+  const callbackUrl = extractFullUrl(nextUrl);
+
+  const redirectUrl = buildRedirectUrl(
+    `${nextUrl.origin}${appConfig.unAuthenticatedEntryPath}`,
+    callbackUrl,
+    REDIRECT_URL_KEY
+  );
+
+  return NextResponse.redirect(redirectUrl);
+};
+
+/**
+ * Handles role-based authorization for protected routes
+ * TODO: Implement when role-based access control is needed
+ */
+const handleRoleBasedAuthorization: RouteHandler = (
+  pathname,
+  _isSignedIn,
+  nextUrl,
+  userRoles = []
+) => {
+  // Skip access-denied page to prevent redirect loops
+  if (pathname === '/access-denied') return undefined;
+
+  const routeMeta = _protectedRoutes[pathname];
+  const requiredRoles = routeMeta?.authority ?? [];
+
+  // Check if user has required roles
+  if (!hasRequiredRole(userRoles, requiredRoles)) {
+    return NextResponse.redirect(new URL('/access-denied', nextUrl));
+  }
+
+  return undefined;
+};
+
+export default function middleware(req: NextRequest) {
+  // Skip OPTIONS requests for CORS preflight
+  if (req.method === HttpMethods.OPTIONS) {
+    return NextResponse.next();
+  }
 
   const { nextUrl } = req;
-  const pathname = normPath(nextUrl.pathname);
-  const isSignedIn = !!req.auth;
+  const pathname = normalizePath(nextUrl.pathname);
+  const isSignedIn = isUserAuthenticated(req);
 
-  const isApiRoute = pathname.startsWith(apiPrefix);
-  const isApiAuthRoute = pathname.startsWith(apiAuthPrefix);
-  const isPublicRoute = publicRoutes.includes(pathname);
-  const isAuthRoute = authRoutes.includes(pathname);
+  // Since API routes are excluded from matcher, we only need to handle page routes
+  const handlers = [
+    () => handleAuthRoute(pathname, isSignedIn, nextUrl),
+    () => handleProtectedRoute(pathname, isSignedIn, nextUrl),
+  ];
 
-  // 1) API: скіпаємо /api/auth, інші /api — віддаємо 401 JSON, без редіректів
-  if (isApiRoute) {
-    if (isApiAuthRoute) return; // пропускаємо
-    if (!isSignedIn) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    // (опц.) тут можна перевіряти ролі для /api, якщо треба
-    return; // авторизовані API — пропускаємо
+  for (const handler of handlers) {
+    const response = handler();
+    if (response) return response;
   }
 
-  // 2) Якщо це auth-роут (login/…)
-  if (isAuthRoute) {
-    if (isSignedIn) {
-      return NextResponse.redirect(
-        new URL(appConfig.authenticatedEntryPath, nextUrl)
-      );
-    }
-    return; // пускаємо на /auth/* анонімних
-  }
-
-  // 3) Захищені сторінки: редіректимо неавторизованих на логін
-  if (!isSignedIn && !isPublicRoute) {
-    let callbackUrl = nextUrl.pathname;
-    if (nextUrl.search) callbackUrl += nextUrl.search;
-
-    const url = new URL(
-      `${appConfig.unAuthenticatedEntryPath}?${REDIRECT_URL_KEY}=${encodeURIComponent(callbackUrl)}`,
-      nextUrl
-    );
-    return NextResponse.redirect(url);
-  }
-
-  // 4) (Опц.) Ролі для сторінок
-  // if (isSignedIn && pathname !== '/access-denied') {
-  //   const routeMeta = _protectedRoutes[pathname];
-  //   const need = routeMeta?.authority ?? [];
-  //   const have = req.auth?.user?.roles ?? [];
-  //   const ok = need.length === 0 || need.some(r => have.includes(r));
-  //   if (!ok) return NextResponse.redirect(new URL('/access-denied', nextUrl));
-  // }
-
-  return; // пропускаємо все інше
-});
+  // Allow request to continue
+  return NextResponse.next();
+}
 
 export const config = {
-  // Не чіпаємо /api тут (ми самі обробляємо всередині по префіксу)
-  matcher: ['/((?!.+\\.[\\w]+$|_next).*)', '/'],
+  matcher: [
+    '/(dashboard|profile|settings)/:path*',
+    '/(sign-in|sign-up|forgot-password|reset-password|otp-verification)',
+    '/',
+  ],
 };

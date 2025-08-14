@@ -1,4 +1,4 @@
-import type { NavigationTree } from '@/@types/navigation';
+import type { NavigationTree } from '@/types/navigation';
 
 type FilterOptions = {
   requireAll?: boolean; // true: потрібні всі ролі з authority; за замовчуванням false (достатньо будь-якої)

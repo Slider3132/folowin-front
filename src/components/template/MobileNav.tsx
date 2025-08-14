@@ -2,12 +2,12 @@ import NavToggle from '@/components/shared/NavToggle';
 import Drawer from '@/components/ui/Drawer';
 import appConfig from '@/configs/app.config';
 import { DIR_RTL } from '@/constants/theme.constant';
+import useNavigation from '@/hooks/useNavigation';
+import useTheme from '@/hooks/useTheme';
 import { useAuthUser } from '@/queries/user/queries';
 import withHeaderItem, {
   WithHeaderItemProps,
 } from '@/utils/hoc/withHeaderItem';
-import useNavigation from '@/utils/hooks/useNavigation';
-import useTheme from '@/utils/hooks/useTheme';
 import queryRoute from '@/utils/queryRoute';
 import classNames from 'classnames';
 import { usePathname } from 'next/navigation';

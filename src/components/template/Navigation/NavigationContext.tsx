@@ -1,14 +1,14 @@
-'use client'
+'use client';
 
-import { createContext } from 'react'
-import type { NavigationTree } from '@/@types/navigation'
+import type { NavigationTree } from '@/types/navigation';
+import { createContext } from 'react';
 
 type Navigation = {
-    navigationTree: NavigationTree[]
-}
+  navigationTree: NavigationTree[];
+};
 
 const NavigationContext = createContext<Navigation>({
-    navigationTree: [],
-})
+  navigationTree: [],
+});
 
-export default NavigationContext
+export default NavigationContext;

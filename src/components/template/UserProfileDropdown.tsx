@@ -6,8 +6,8 @@ import withHeaderItem from '@/utils/hoc/withHeaderItem';
 import Link from 'next/link';
 import { PiSignOutDuotone, PiUserDuotone } from 'react-icons/pi';
 
+import { useLogout } from '@/hooks/useLogout';
 import { useAuthUser } from '@/queries/user/queries';
-import { useLogout } from '@/utils/hooks/useLogout';
 import type { JSX } from 'react';
 
 type DropdownList = {

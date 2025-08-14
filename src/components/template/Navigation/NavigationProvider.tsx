@@ -1,23 +1,23 @@
-'use client'
+'use client';
 
-import NavigationContext from './NavigationContext'
+import NavigationContext from './NavigationContext';
 
-import type { NavigationTree } from '@/@types/navigation'
-import type { CommonProps } from '@/@types/common'
+import type { CommonProps } from '@/types/common';
+import type { NavigationTree } from '@/types/navigation';
 
 interface NavigationProviderProps extends CommonProps {
-    navigationTree: NavigationTree[]
+  navigationTree: NavigationTree[];
 }
 
 const NavigationProvider = ({
-    navigationTree,
-    children,
+  navigationTree,
+  children,
 }: NavigationProviderProps) => {
-    return (
-        <NavigationContext.Provider value={{ navigationTree }}>
-            {children}
-        </NavigationContext.Provider>
-    )
-}
+  return (
+    <NavigationContext.Provider value={{ navigationTree }}>
+      {children}
+    </NavigationContext.Provider>
+  );
+};
 
-export default NavigationProvider
+export default NavigationProvider;

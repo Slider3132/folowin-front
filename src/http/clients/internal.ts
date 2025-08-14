@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 const internal = axios.create({
-  baseURL: '/api', // Next BFF-роути
-  withCredentials: true, // важливо для NextAuth cookie
+  baseURL: '/api',
+  // withCredentials: true,
   timeout: 60000,
   headers: {
     'Content-Type': 'application/json',

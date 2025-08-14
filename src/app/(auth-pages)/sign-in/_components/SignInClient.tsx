@@ -7,9 +7,8 @@ import type {
 import SignIn from '@/components/auth/SignIn';
 import appConfig from '@/configs/app.config';
 import { REDIRECT_URL_KEY } from '@/constants/app.constant';
-import { globalRefresh } from '@/lib/auth/refresh';
-import handleOauthSignIn from '@/server/actions/auth/handleOauthSignIn';
-import { signIn } from 'next-auth/react';
+import handleOAuthSignIn from '@/server/actions/auth/handleOauthSignIn';
+import { authBffService } from '@/services/auth/AuthBffService';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 const SignInClient = () => {
@@ -25,38 +24,36 @@ const SignInClient = () => {
   }: OnSignInPayload) => {
     setSubmitting(true);
     try {
-      // 1) клієнтський логін без редіректу
-      const res = await signIn('credentials', {
+      await authBffService.signIn({
         email: values.email,
         password: values.password,
-        redirect: false,
       });
 
-      if (res?.error) {
-        setMessage(res.error);
-        setSubmitting(false);
-        return;
-      }
-
-      // 2) одразу після успіху — оновлюємо session-cookie NextAuth і беремо свіжий access
-      await globalRefresh();
-
-      // 3) навігація вже з валідним access у tokenStore
+      setSubmitting(false);
       router.replace(callbackUrl);
     } catch (e) {
+      console.log(e);
+
       setMessage('Something went wrong!');
       setSubmitting(false);
     }
   };
 
-  const handleOAuthSignIn = async ({ type }: OnOauthSignInPayload) => {
+  const handleSocialSignIn = async ({
+    type,
+    setMessage,
+  }: OnOauthSignInPayload) => {
     if (type === 'google') {
-      // для OAuth нормальний flow з редіректом до провайдера
-      await handleOauthSignIn('google');
+      try {
+        await handleOAuthSignIn('google', callbackUrl);
+      } catch (error) {
+        console.error('OAuth sign-in error:', error);
+        setMessage?.('Failed to sign in with Google. Please try again.');
+      }
     }
   };
 
-  return <SignIn onSignIn={handleSignIn} onOauthSignIn={handleOAuthSignIn} />;
+  return <SignIn onSignIn={handleSignIn} onOauthSignIn={handleSocialSignIn} />;
 };
 
 export default SignInClient;

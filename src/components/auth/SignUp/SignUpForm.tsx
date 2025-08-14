@@ -1,10 +1,10 @@
 'use client';
 
-import { SignUpDto } from '@/@types/auth';
-import type { CommonProps } from '@/@types/common';
 import Button from '@/components/ui/Button';
 import { Form, FormItem } from '@/components/ui/Form';
 import Input from '@/components/ui/Input';
+import { SignUpDto } from '@/modules/auth/types';
+import type { CommonProps } from '@/types/common';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -30,11 +30,21 @@ interface SignUpFormProps extends CommonProps {
 
 const validationSchema: ZodType<SignUpFormSchema> = z
   .object({
-    firstName: z.string({ required_error: 'Please enter your first name' }),
-    lastName: z.string({ required_error: 'Please enter your last name' }),
-    phone: z.string({ required_error: 'Please enter your phone' }),
-    email: z.string({ required_error: 'Please enter your email' }),
-    password: z.string({ required_error: 'Password Required' }),
+    firstName: z
+      .string({ required_error: 'Please enter your first name' })
+      .min(1, 'First name is required'),
+    lastName: z
+      .string({ required_error: 'Please enter your last name' })
+      .min(1, 'Last name is required'),
+    phone: z
+      .string({ required_error: 'Please enter your phone' })
+      .min(1, 'Phone is required'),
+    email: z
+      .string({ required_error: 'Please enter your email' })
+      .email('Please enter a valid email'),
+    password: z
+      .string({ required_error: 'Password Required' })
+      .min(6, 'Password must be at least 6 characters'),
     confirmPassword: z.string({
       required_error: 'Confirm Password Required',
     }),
@@ -69,7 +79,7 @@ const SignUpForm = (props: SignUpFormProps) => {
         <FormItem
           label="Fist name"
           invalid={Boolean(errors.firstName)}
-          errorMessage={errors.lastName?.message}
+          errorMessage={errors.firstName?.message}
         >
           <Controller
             name="firstName"
@@ -86,7 +96,7 @@ const SignUpForm = (props: SignUpFormProps) => {
         </FormItem>
         <FormItem
           label="Last name"
-          invalid={Boolean(errors.firstName)}
+          invalid={Boolean(errors.lastName)}
           errorMessage={errors.lastName?.message}
         >
           <Controller
@@ -104,8 +114,8 @@ const SignUpForm = (props: SignUpFormProps) => {
         </FormItem>
         <FormItem
           label="Phone"
-          invalid={Boolean(errors.firstName)}
-          errorMessage={errors.lastName?.message}
+          invalid={Boolean(errors.phone)}
+          errorMessage={errors.phone?.message}
         >
           <Controller
             name="phone"

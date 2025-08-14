@@ -1,8 +1,25 @@
 import PostLoginLayout from '@/components/layouts/PostLoginLayout';
-import { ReactNode } from 'react';
+import Loading from '@/components/shared/Loading';
+import { ReactNode, Suspense } from 'react';
 
-const Layout = async ({ children }: { children: ReactNode }) => {
-  return <PostLoginLayout>{children}</PostLoginLayout>;
+interface ProtectedLayoutProps {
+  children: ReactNode;
+}
+
+const ProtectedLayout = async ({ children }: ProtectedLayoutProps) => {
+  return (
+    <PostLoginLayout>
+      <Suspense
+        fallback={
+          <div className="flex flex-auto flex-col h-full">
+            <Loading loading={true} />
+          </div>
+        }
+      >
+        {children}
+      </Suspense>
+    </PostLoginLayout>
+  );
 };
 
-export default Layout;
+export default ProtectedLayout;

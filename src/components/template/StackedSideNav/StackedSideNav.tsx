@@ -1,4 +1,3 @@
-import type { TranslationFn } from '@/@types/navigation';
 import appConfig from '@/configs/app.config';
 import {
   DIR_LTR,
@@ -6,10 +5,11 @@ import {
   SPLITTED_SIDE_NAV_MINI_WIDTH,
   STACKED_SIDE_NAV_SECONDARY_WIDTH,
 } from '@/constants/theme.constant';
+import useNavigation from '@/hooks/useNavigation';
+import useTheme from '@/hooks/useTheme';
+import useTranslation from '@/hooks/useTranslation';
 import { useAuthUser } from '@/queries/user/queries';
-import useNavigation from '@/utils/hooks/useNavigation';
-import useTheme from '@/utils/hooks/useTheme';
-import useTranslation from '@/utils/hooks/useTranslation';
+import type { TranslationFn } from '@/types/navigation';
 import queryRoute from '@/utils/queryRoute';
 import isEmpty from 'lodash/isEmpty';
 import { usePathname } from 'next/navigation';

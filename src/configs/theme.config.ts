@@ -1,5 +1,5 @@
-import type { Theme } from '@/@types/theme';
 import { THEME_ENUM } from '@/constants/theme.constant';
+import type { Theme } from '@/types/theme';
 
 /**
  * Since some configurations need to be match with specific themes,

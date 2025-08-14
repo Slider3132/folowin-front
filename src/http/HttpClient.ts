@@ -1,5 +1,5 @@
 // src/http/HttpClient.ts
-import { normalizeAxiosError } from '@/http/error';
+import { normalizeAxiosError } from '@/http/error-utils';
 import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 
 /**
@@ -21,6 +21,8 @@ export class HttpClient {
       >(config);
       return res.data;
     } catch (e) {
+      console.log('Error occurred during HTTP request:', e);
+
       throw normalizeAxiosError(e);
     }
   }

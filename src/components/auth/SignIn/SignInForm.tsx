@@ -7,7 +7,7 @@ import Input from '@/components/ui/Input';
 import classNames from '@/utils/classNames';
 import { useState } from 'react';
 
-import type { CommonProps } from '@/@types/common';
+import type { CommonProps } from '@/types/common';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';

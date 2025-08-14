@@ -1,10 +1,8 @@
 import '@/assets/styles/app.css';
-import { AuthBootstrap } from '@/components/auth/AuthBootstrap';
-import { SessionReloader } from '@/components/auth/SessionReloader';
 import NavigationProvider from '@/components/template/Navigation/NavigationProvider';
 import ThemeProvider from '@/components/template/Theme/ThemeProvider';
 import pageMetaConfig from '@/configs/page-meta.config';
-import AddProviders from '@/providers';
+import AppProviders from '@/providers';
 import { getNavigation } from '@/server/actions/navigation/getNavigation';
 import { getTheme } from '@/server/actions/theme';
 import type { ReactNode } from 'react';
@@ -29,15 +27,11 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>
-        <AddProviders>
-          <SessionReloader />
-          <AuthBootstrap />
-          <ThemeProvider theme={theme}>
-            <NavigationProvider navigationTree={navigationTree}>
-              {children}
-            </NavigationProvider>
-          </ThemeProvider>
-        </AddProviders>
+        <ThemeProvider theme={theme}>
+          <NavigationProvider navigationTree={navigationTree}>
+            <AppProviders>{children}</AppProviders>
+          </NavigationProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

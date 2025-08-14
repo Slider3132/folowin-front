@@ -15,7 +15,7 @@ const eslintConfig = [
     rules: {
       '@typescript-eslint/no-unused-expressions': 'off',
       '@typescript-eslint/no-unused-vars': 'warn',
-      '@typescript-eslint.io/rules/no-explicit-any': 'warning',
+      '@typescript-eslint/no-explicit-any': 'warn',
       '@next/next/no-img-element': 'off',
       'react-hooks/rules-of-hooks': 'off',
     },

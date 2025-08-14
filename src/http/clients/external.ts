@@ -1,96 +1,71 @@
-// src/services/http/axiosExternal.ts
-import { globalRefresh } from '@/lib/auth/refresh';
-import { tokenStore } from '@/lib/token-store';
-
+// src/http/clients/external.ts
+import {
+  calculateBackoffDelay,
+  IDEMPOTENT_METHODS,
+  isTransientError,
+  normalizeAxiosError,
+} from '@/http/error-utils';
+import { addMetaHeaders, isAuthEndpoint } from '@/http/request-utils';
+import type { ExtConfig } from '@/http/types';
+import { getAccessToken } from '@/utils/cookie-tokens';
 import sleep from '@/utils/sleep';
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import axios, { type AxiosError } from 'axios';
 
-// --- невеличкі утиліти ---
-const randId = () => Math.random().toString(36).slice(2, 10);
-
-// Ретраї дозволяємо тільки для безпечних методів
-const IDEMPOTENT = new Set(['get', 'head', 'options']);
-
-type ExtConfig = InternalAxiosRequestConfig & {
-  _retried?: boolean;
-  _retryCount?: number;
-};
+import internal from './internal';
 
 const external = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API, // Nest API
-  withCredentials: false, // ходимо по Bearer
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  withCredentials: false,
   timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 });
 
-// 1) REQUEST: підставляємо Bearer + корисні метадані
 external.interceptors.request.use((config) => {
-  const t = tokenStore.get();
-  if (t) {
+  const token = getAccessToken();
+  if (token) {
     config.headers = config.headers ?? {};
-    (config.headers as any).Authorization = `Bearer ${t}`;
+    config.headers.Authorization = `Bearer ${token}`;
   }
 
-  // Діагностика/трейсинг: request-id, мова та таймзона (корисно на бекенді)
-  (config.headers as any)['X-Request-Id'] =
-    (config.headers as any)['X-Request-Id'] ?? randId();
-  try {
-    (config.headers as any)['Accept-Language'] =
-      (config.headers as any)['Accept-Language'] ?? navigator.language;
-    //  SSR цього немає — інстанс використовується у браузері
-    (config.headers as any)['X-Timezone'] =
-      (config.headers as any)['X-Timezone'] ??
-      Intl.DateTimeFormat().resolvedOptions().timeZone;
-  } catch {
-    /* no-op для SSR */
-  }
+  addMetaHeaders(config.headers);
 
   return config;
 });
 
-// 2) RESPONSE: 401 → refresh → ретрай; 429/503/мережа → м'який ретрай для GET
 external.interceptors.response.use(
-  (r) => r,
+  (response) => response,
   async (error: AxiosError) => {
     const original = error.config as ExtConfig | undefined;
     const status = error.response?.status;
     const method = (original?.method || 'get').toLowerCase();
-
-    // Не тригеримо refresh для auth-ендпоінтів
     const url = original?.url || '';
-    const isAuthRoute =
-      url.includes('/auth/login') ||
-      url.includes('/auth/refresh') ||
-      url.includes('/auth/logout');
 
-    // --- A) 401: пробуємо раз оновити access і ретраїти ---
-    if (status === 401 && original && !original._retried && !isAuthRoute) {
+    // --- A) 401: пробуємо оновити токени через internal API і повторити запит ---
+    if (
+      status === 401 &&
+      original &&
+      !original._retried &&
+      !isAuthEndpoint(url)
+    ) {
       try {
-        const newAccess = await globalRefresh();
+        await internal.get('/auth/refresh');
+
         original._retried = true;
-        original.headers = original.headers ?? {};
-        (original.headers as any).Authorization = `Bearer ${newAccess}`;
         return external.request(original);
-      } catch {
-        tokenStore.clear(); // сесія мертва
+      } catch (refreshError) {
+        // Якщо не вдалося оновити токени, повертаємо оригінальну помилку
+        // return Promise.reject(normalizeAxiosError(refreshError));
       }
-      // впадемо нижче у reject
     }
 
-    // --- B) М'який ретрай для ідемпотентних запитів ---
-    const transient =
-      status === 429 ||
-      status === 503 ||
-      error.code === 'ECONNABORTED' ||
-      error.code === 'ERR_NETWORK';
+    if (original && IDEMPOTENT_METHODS.has(method) && isTransientError(error)) {
+      const maxRetries = 2;
+      const currentRetry = original._retryCount ?? 0;
 
-    if (original && IDEMPOTENT.has(method) && transient) {
-      const max = 2;
-      const n = original._retryCount ?? 0;
-      if (n < max) {
-        original._retryCount = n + 1;
-        const backoff = 200 * Math.pow(2, n); // 200ms, 400ms
-        await sleep(backoff);
+      if (currentRetry < maxRetries) {
+        original._retryCount = currentRetry + 1;
+        const delay = calculateBackoffDelay(currentRetry);
+        await sleep(delay);
         return external.request(original);
       }
     }
@@ -98,30 +73,5 @@ external.interceptors.response.use(
     return Promise.reject(normalizeAxiosError(error));
   }
 );
-
-// 3) Уніфікація помилок для UI/логів
-export function normalizeAxiosError(error: unknown) {
-  if (!axios.isAxiosError(error)) {
-    return {
-      status: 0,
-      code: 'UNKNOWN',
-      message: 'Unexpected error',
-      raw: error,
-    };
-  }
-  const status = error.response?.status ?? 0;
-  const data: any = error.response?.data;
-  const message =
-    (typeof data === 'string' && data) ||
-    data?.message ||
-    error.message ||
-    'Request failed';
-  return {
-    status,
-    code: (error.code || '').toUpperCase(),
-    message,
-    details: data,
-  };
-}
 
 export default external;

@@ -3,7 +3,7 @@
 import { signIn } from '@/auth';
 import appConfig from '@/configs/app.config';
 
-const handleOauthSignIn = async (
+const handleOAuthSignIn = async (
   signInMethod: string,
   callbackUrl?: string
 ) => {
@@ -12,4 +12,4 @@ const handleOauthSignIn = async (
   });
 };
 
-export default handleOauthSignIn;
+export default handleOAuthSignIn;

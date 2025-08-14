@@ -1,13 +1,13 @@
-import { bffHttp } from '@/http';
+import { bffClient } from '@/http';
 
 export async function apiGetNotificationCount() {
-  return bffHttp.get<{
+  return bffClient.get<{
     count: number;
   }>('/notifications/count');
 }
 
 export async function apiGetNotificationList() {
-  return bffHttp.get<
+  return bffClient.get<
     {
       id: string;
       target: string;
@@ -24,7 +24,7 @@ export async function apiGetNotificationList() {
 }
 
 export async function apiGetSearchResult<T>(params: { query: string }) {
-  return bffHttp.get<T>('/search', {
+  return bffClient.get<T>('/search', {
     params,
   });
 }
