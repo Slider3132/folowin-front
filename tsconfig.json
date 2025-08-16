@@ -18,7 +18,11 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@/modules/*": ["./src/modules/*"],
+      "@/shared/*": ["./src/shared/*"],
+      "@/http/*": ["./src/http/*"],
+      "@/configs/*": ["./src/configs/*"]
     },
     "target": "ES2017"
   },
