@@ -53,7 +53,7 @@ serverExternal.interceptors.response.use(
       status === 401 &&
       original &&
       !original._retried &&
-      !url.includes('/auth/') // не для auth endpoints
+      !url.includes(API.AUTH.BASE) // не для auth endpoints
     ) {
       try {
         original._retried = true;

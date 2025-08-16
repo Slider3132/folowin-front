@@ -10,7 +10,6 @@ import {
   LAYOUT_TOP_BAR_CLASSIC,
 } from '@/constants/theme.constant';
 import useTheme from '@/hooks/useTheme';
-import ClientProviders from '@/providers';
 import type { CommonProps } from '@/types/common';
 import type { LayoutType } from '@/types/theme';
 import queryRoute from '@/utils/queryRoute';
@@ -53,13 +52,9 @@ const PostLoginLayout = ({ children }: CommonProps) => {
   const route = queryRoute(pathname);
 
   return (
-    <ClientProviders>
-      <Layout
-        layoutType={route?.meta?.layout ? route?.meta?.layout : layoutType}
-      >
-        <PageContainer {...route?.meta}>{children}</PageContainer>
-      </Layout>
-    </ClientProviders>
+    <Layout layoutType={route?.meta?.layout ? route?.meta?.layout : layoutType}>
+      <PageContainer {...route?.meta}>{children}</PageContainer>
+    </Layout>
   );
 };
 

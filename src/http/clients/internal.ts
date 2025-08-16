@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const internal = axios.create({
-  baseURL: '/api',
+  baseURL: process.env.NEXT_URL,
   // withCredentials: true,
   timeout: 60000,
   headers: {

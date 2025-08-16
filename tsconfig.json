@@ -22,7 +22,8 @@
       "@/modules/*": ["./src/modules/*"],
       "@/shared/*": ["./src/shared/*"],
       "@/http/*": ["./src/http/*"],
-      "@/configs/*": ["./src/configs/*"]
+      "@/configs/*": ["./src/configs/*"],
+      "@/types/*": ["./src/types/*"]
     },
     "target": "ES2017"
   },

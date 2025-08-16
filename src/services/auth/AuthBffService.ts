@@ -1,6 +1,7 @@
 import { ResetPasswordFormSchema } from '@/components/auth/ResetPassword/ResetPasswordForm';
 import { bffClient } from '../../http';
 
+import { API } from '@/configs/api.routes.config';
 import {
   SignInDto,
   SignInResponse,
@@ -9,35 +10,33 @@ import {
 } from '@/modules/auth/types';
 
 class AuthBffService {
-  private url = '/auth';
-
   signUp = async (data: SignUpDto) => {
-    return bffClient.post<SignUpResponse>(`${this.url}/sign-up`, data);
+    return bffClient.post<SignUpResponse>(`${API.AUTH.SIGN_UP}`, data);
   };
 
   signIn = async (data: SignInDto) => {
-    return bffClient.post<SignInResponse>(`${this.url}/sign-in`, data);
+    return bffClient.post<SignInResponse>(`${API.AUTH.LOGIN}`, data);
   };
 
   signOut = async () => {
-    return bffClient.post(`${this.url}/sign-out`);
+    return bffClient.post(`${API.AUTH.LOGOUT}`);
   };
 
   refreshTokens = async () => {
-    return bffClient.post(`${this.url}/refresh`);
+    return bffClient.post(`${API.AUTH.REFRESH}`);
   };
 
   resetPassword = (data: { token: string } & ResetPasswordFormSchema) => {
-    return bffClient.post(`${this.url}/reset-password`, data);
+    return bffClient.post(`${'API.AUTH.RESET_PASSWORD'}`, data);
   };
 
   forgotPassword = (data: { email: string }) => {
-    return bffClient.post(`${this.url}/forgot-password`, data);
+    return bffClient.post(`${'API.AUTH.FORGOT_PASSWORD'}`, data);
   };
 
   signInWithGoogle = async (token: string): Promise<SignInResponse> => {
     const { accessToken, refreshToken } = await bffClient.post<SignInResponse>(
-      `${this.url}/sign-in-google`,
+      `${API.AUTH.LOGIN_GOOGLE}`,
       { token }
     );
 

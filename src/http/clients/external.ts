@@ -11,6 +11,7 @@ import { getAccessToken } from '@/utils/cookie-tokens';
 import sleep from '@/utils/sleep';
 import axios, { type AxiosError } from 'axios';
 
+import { API } from '@/configs/api.routes.config';
 import internal from './internal';
 
 const external = axios.create({
@@ -48,7 +49,7 @@ external.interceptors.response.use(
       !isAuthEndpoint(url)
     ) {
       try {
-        await internal.get('/auth/refresh');
+        await internal.get(API.AUTH.REFRESH);
 
         original._retried = true;
         return external.request(original);

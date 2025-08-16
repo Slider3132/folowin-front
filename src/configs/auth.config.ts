@@ -1,8 +1,6 @@
 import type { NextAuthConfig } from 'next-auth';
 import Google from 'next-auth/providers/google';
-
-// Временное хранение токенов для передачи в redirect
-let oauthTokens: { accessToken: string; refreshToken: string } | null = null;
+import { API } from './api.routes.config';
 
 export default {
   providers: [
@@ -17,7 +15,7 @@ export default {
       if (account?.provider === 'google' && account.access_token) {
         try {
           const response = await fetch(
-            `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/auth/sign-in-google`,
+            `${process.env.NEXT_URL}${API.AUTH.LOGIN_GOOGLE}`,
             {
               method: 'POST',
               headers: {
@@ -35,12 +33,8 @@ export default {
 
           const data = await response.json();
 
-          // Сохраняем токены для использования в redirect
           if (data.success && data.accessToken && data.refreshToken) {
-            oauthTokens = {
-              accessToken: data.accessToken,
-              refreshToken: data.refreshToken,
-            };
+            return `/api/auth/oauth-success?accessToken=${data.accessToken}&refreshToken=${data.refreshToken}`;
           }
 
           return data.success === true;
@@ -56,35 +50,6 @@ export default {
     },
     async session({ session }) {
       return session;
-    },
-    async redirect({ url, baseUrl }) {
-      // Если это редирект на dashboard и у нас есть OAuth токены
-      if (
-        (url.includes('/dashboard') || url === `${baseUrl}/dashboard`) &&
-        oauthTokens
-      ) {
-        const successUrl = new URL('/api/auth/oauth-success', baseUrl);
-        successUrl.searchParams.set('accessToken', oauthTokens.accessToken);
-        successUrl.searchParams.set('refreshToken', oauthTokens.refreshToken);
-
-        // Очищаем токены
-        oauthTokens = null;
-
-        return successUrl.toString();
-      }
-
-      // Если это относительная ссылка, делаем абсолютной
-      if (url.startsWith('/')) {
-        return `${baseUrl}${url}`;
-      }
-
-      // Если домен совпадает, возвращаем как есть
-      if (new URL(url).origin === baseUrl) {
-        return url;
-      }
-
-      // По умолчанию на главную
-      return baseUrl;
     },
   },
 } satisfies NextAuthConfig;

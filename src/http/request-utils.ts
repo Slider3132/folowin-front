@@ -1,5 +1,7 @@
 // src/http/request-utils.ts
 
+import { API } from '@/configs/api.routes.config';
+
 /**
  * Генерує унікальний ID для запиту
  */
@@ -29,8 +31,10 @@ export const addMetaHeaders = (headers: Record<string, any>): void => {
  */
 export const isAuthEndpoint = (url: string): boolean => {
   return (
-    url.includes('/auth/login') ||
-    url.includes('/auth/refresh') ||
-    url.includes('/auth/logout')
+    url.includes(API.AUTH.LOGIN) ||
+    url.includes(API.AUTH.REFRESH) ||
+    url.includes(API.AUTH.LOGOUT) ||
+    url.includes(API.AUTH.LOGIN_GOOGLE) ||
+    url.includes(API.AUTH.SIGN_UP)
   );
 };
