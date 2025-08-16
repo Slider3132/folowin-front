@@ -11,7 +11,7 @@ import { addMetaHeaders, isAuthEndpoint } from '@/http/request-utils';
 import type { ExtConfig } from '@/http/types';
 import axios, { type AxiosError } from 'axios';
 
-import { API } from '@/configs/api.routes.config';
+import { API } from '@/configs/api.endpoints.config';
 import internal from './internal';
 
 const external = axios.create({

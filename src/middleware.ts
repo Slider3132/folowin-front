@@ -9,15 +9,15 @@ import {
 import { COOKIES_KEY, REDIRECT_URL_KEY } from '@/constants/app.constant';
 import { HttpMethods, type RouteHandler } from '@/types/middleware';
 import {
-  routeUtils,
-  extractFullUrl,
   buildRedirectUrl,
+  extractFullUrl,
   hasRequiredRole,
+  routeUtils,
 } from './shared/utils';
 
-const publicRoutes = new Set(Object.keys(_publicRoutes));
-const authRoutes = new Set(Object.keys(_authRoutes));
-const protectedRoutes = new Set(Object.keys(_protectedRoutes));
+const publicRouteUrls = Object.values(_publicRoutes).map((r) => r.url);
+const authRouteUrls = Object.values(_authRoutes).map((r) => r.url);
+const protectedRouteUrls = Object.values(_protectedRoutes).map((r) => r.url);
 
 function normalizePath(path: string): string {
   return path.replace(/\/+$/, '') || '/';
@@ -30,7 +30,7 @@ function isUserAuthenticated(request: NextRequest): boolean {
 }
 
 const handleAuthRoute: RouteHandler = (pathname, isSignedIn, nextUrl) => {
-  if (!routeUtils.isAuthRoute(pathname, authRoutes)) return undefined;
+  if (!routeUtils.isAuthRoute(pathname, authRouteUrls)) return undefined;
 
   if (isSignedIn) {
     return NextResponse.redirect(
@@ -46,10 +46,10 @@ const handleProtectedRoute: RouteHandler = (pathname, isSignedIn, nextUrl) => {
   if (isSignedIn) return undefined;
 
   // Skip auth routes - they should be handled by handleAuthRoute
-  if (routeUtils.isAuthRoute(pathname, authRoutes)) return undefined;
+  if (routeUtils.isAuthRoute(pathname, authRouteUrls)) return undefined;
 
   // Skip public routes
-  if (routeUtils.isPublicRoute(pathname, publicRoutes)) return undefined;
+  if (routeUtils.isPublicRoute(pathname, publicRouteUrls)) return undefined;
 
   // Don't redirect if we're already on the login page to prevent loops
   if (pathname === appConfig.unAuthenticatedEntryPath) return undefined;

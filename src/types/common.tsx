@@ -22,14 +22,6 @@ export type StepStatus = 'complete' | 'pending' | 'in-progress' | 'error';
 
 export type FirstDayOfWeek = 'sunday' | 'monday';
 
-export type NotificationPlacement =
-  | 'top-start'
-  | 'top-center'
-  | 'top-end'
-  | 'bottom-start'
-  | 'bottom-center'
-  | 'bottom-end';
-
 export type TableQueries = {
   total?: number;
   pageIndex?: string;

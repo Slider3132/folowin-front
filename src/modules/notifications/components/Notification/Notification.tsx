@@ -9,10 +9,7 @@ import Tooltip from '$components/ui/Tooltip';
 import useResponsive from '$hooks/useResponsive';
 import withHeaderItem from '$utils/hoc/withHeaderItem';
 import isLastChild from '$utils/isLastChild';
-import {
-  apiGetNotificationCount,
-  apiGetNotificationList,
-} from '@/services/CommonService';
+import { notificationService } from '@/modules/notifications/services/notification.service';
 import classNames from 'classnames';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -50,7 +47,7 @@ const _Notification = ({ className }: { className?: string }) => {
   const router = useRouter();
 
   const getNotificationCount = async () => {
-    const resp = await apiGetNotificationCount();
+    const resp = await notificationService.getNotificationCount();
     if (resp.count > 0) {
       setNoResult(false);
       setUnreadNotification(true);
@@ -66,7 +63,7 @@ const _Notification = ({ className }: { className?: string }) => {
   const onNotificationOpen = async () => {
     if (notificationList.length === 0) {
       setLoading(true);
-      const resp = await apiGetNotificationList();
+      const resp = await notificationService.getNotificationList();
       setLoading(false);
       setNotificationList(resp);
     }

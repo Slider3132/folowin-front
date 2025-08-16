@@ -14,7 +14,6 @@ export * from './paginate';
 export * from './queryRoute';
 export * from './reoderArray';
 export * from './reorderDragable';
-export * from './server-auth';
 export * from './sleep';
 export * from './sortBy';
 export * from './tableQueryValidator';

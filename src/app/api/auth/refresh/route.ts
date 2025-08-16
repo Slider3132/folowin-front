@@ -1,4 +1,4 @@
-import { refreshTokensFromCookie } from '@/server/actions/auth';
+import { refreshTokensFromCookie } from '@/modules/auth/server/actions/auth.actions';
 import { NextRequest, NextResponse } from 'next/server';
 
 /**

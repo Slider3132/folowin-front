@@ -59,7 +59,7 @@ const CollapsedItem = ({
             <Link
               className="h-full w-full flex items-center outline-hidden"
               href={nav.path}
-              // target={nav.isExternalLink ? '_blank' : ''}
+              target={nav.isExternalLink ? '_blank' : ''}
               onClick={() =>
                 onLinkClick?.({
                   key: nav.key,

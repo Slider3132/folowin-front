@@ -6,7 +6,7 @@ import ScrollBar from '$components/ui/ScrollBar';
 import classNames from '$utils/classNames';
 import withHeaderItem from '$utils/hoc/withHeaderItem';
 import navigationIcon from '@/configs/navigation-icon.config';
-import { apiGetSearchResult } from '@/services/CommonService';
+import { getSearchResult } from '@/modules/search/services/search.service';
 import debounce from 'lodash/debounce';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -113,7 +113,7 @@ const _Search = ({ className }: { className?: string }) => {
       setNoResult(false);
     }
 
-    const respond = await apiGetSearchResult<SearchResult[]>({ query });
+    const respond = await getSearchResult<SearchResult[]>({ query });
 
     if (respond) {
       if (respond.length === 0) {

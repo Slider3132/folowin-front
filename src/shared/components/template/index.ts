@@ -9,7 +9,6 @@ export { default as LayoutBase } from './LayoutBase';
 export { default as LocaleProvider } from './LocaleProvider';
 export { default as Logo } from './Logo';
 export { default as MobileNav } from './MobileNav';
-export { default as Notification } from './Notification';
 export { default as PageContainer } from './PageContainer';
 export { default as Search } from './Search';
 export { default as SideNav } from './SideNav';

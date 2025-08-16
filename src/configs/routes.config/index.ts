@@ -5,7 +5,8 @@ export { authRoutes };
 export const publicRoutes: Routes = {};
 
 export const protectedRoutes: Routes = {
-  '/dashboard': {
+  dashboard: {
+    url: '/dashboard',
     key: 'dashboard',
     authority: [],
     meta: {

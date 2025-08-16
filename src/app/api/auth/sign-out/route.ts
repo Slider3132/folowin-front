@@ -1,8 +1,8 @@
 import {
   clearTokensFromCookies,
   getRefreshTokenFromCookie,
-} from '@/server/actions/auth';
-import { authApiService } from '@/services/auth/AuthApiService';
+} from '@modules/auth/server/actions/auth.actions';
+import { authServerService } from '@modules/auth/server/services/auth.server.service';
 import { NextRequest, NextResponse } from 'next/server';
 
 /**
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     // Если есть refresh token, уведомляем backend о выходе
     if (refreshToken) {
-      await authApiService.logout(refreshToken);
+      await authServerService.logout(refreshToken);
     }
 
     // Очищаем токены из cookies на сервере

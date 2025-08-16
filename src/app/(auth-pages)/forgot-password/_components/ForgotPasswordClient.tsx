@@ -5,9 +5,10 @@ import { toast } from '$components/ui/toast';
 import ForgotPassword, {
   OnForgotPasswordSubmitPayload,
 } from '@/modules/auth/components/ForgotPassword';
-import { authBffService } from '@/services/auth/AuthBffService';
+import { useForgotPassword } from '@/modules/auth/hooks/useForgotPassword';
 
 const ForgotPasswordClient = () => {
+  const { mutate } = useForgotPassword();
   const handleForgotPasswordSubmit = async ({
     values,
     setSubmitting,
@@ -16,7 +17,7 @@ const ForgotPasswordClient = () => {
   }: OnForgotPasswordSubmitPayload) => {
     try {
       setSubmitting(true);
-      await authBffService.forgotPassword(values);
+      await mutate(values);
       toast.push(
         <Notification title="Email sent!" type="success">
           We have sent you an email to reset your password

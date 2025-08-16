@@ -4,7 +4,6 @@ export * from './useDebounce';
 export * from './useInfiniteScroll';
 export * from './useLayout';
 export * from './useLayoutGap';
-export * from './useLogout';
 export * from './useMenuActive';
 export * from './useNavigation';
 export * from './useRandomBgColor';

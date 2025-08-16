@@ -1,9 +1,9 @@
 'use client';
 
+import { useResetPassword } from '@/modules/auth';
 import ResetPassword, {
   OnResetPasswordSubmitPayload,
 } from '@/modules/auth/components/ResetPassword';
-import { authBffService } from '@/services/auth/AuthBffService';
 
 import { useSearchParams } from 'next/navigation';
 
@@ -14,10 +14,11 @@ const ResetPasswordClient = () => {
   const token = searchParams.get('token');
 
   const handleResetPassword = async (payload: OnResetPasswordSubmitPayload) => {
+    const { mutateAsync } = useResetPassword();
     const { values, setSubmitting, setMessage, setResetComplete } = payload;
     try {
       setSubmitting(true);
-      await authBffService.resetPassword({
+      await mutateAsync({
         ...values,
         token: token as string,
       });

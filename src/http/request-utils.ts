@@ -1,6 +1,6 @@
 // src/http/request-utils.ts
 
-import { API } from '@/configs/api.routes.config';
+import { API } from '@/configs/api.endpoints.config';
 
 /**
  * Генерує унікальний ID для запиту

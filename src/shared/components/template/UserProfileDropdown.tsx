@@ -6,10 +6,12 @@ import withHeaderItem from '$utils/hoc/withHeaderItem';
 import Link from 'next/link';
 import { PiSignOutDuotone, PiUserDuotone } from 'react-icons/pi';
 
-import { useLogout } from '$hooks/useLogout';
-
+import { authRoutes } from '@/configs/routes.config';
+import { useSignOut } from '@/modules/auth';
 import { useUserProfile } from '@/modules/users';
-import type { JSX } from 'react';
+import { clearAccessToken } from '@/shared/utils';
+import { useRouter } from 'next/navigation';
+import { useEffect, type JSX } from 'react';
 
 type DropdownList = {
   label: string;
@@ -21,10 +23,23 @@ const dropdownItemList: DropdownList[] = [];
 
 const _UserDropdown = () => {
   const { data: user, isLoading, isError } = useUserProfile();
-  const logout = useLogout();
+  const { push } = useRouter();
+  const {
+    mutate: signOut,
+    isError: isLogoutError,
+    isSuccess: isLogoutSuccess,
+  } = useSignOut();
+
   const handleSignOut = async () => {
-    await logout();
+    await signOut();
   };
+
+  useEffect(() => {
+    if (isLogoutError || isLogoutSuccess) {
+      clearAccessToken();
+      push(authRoutes.signIn.url);
+    }
+  }, [isLogoutError, isLogoutSuccess]);
 
   const avatarProps = {
     ...(user?.avatar ? { src: user?.avatar } : { icon: <PiUserDuotone /> }),

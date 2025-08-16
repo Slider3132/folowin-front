@@ -1,13 +1,13 @@
 'use client';
 
 import SignUp, { OnSignUpPayload } from '@/modules/auth/components/SignUp';
-import { authBffService } from '@/services/auth/AuthBffService';
+import { useSignUp } from '@/modules/auth/hooks/useSignUp';
 import { Notification, toast } from '@/shared/components/ui';
 import { useRouter } from 'next/navigation';
 
 const SignUpClient = () => {
   const router = useRouter();
-
+  const { mutateAsync: signUp } = useSignUp();
   const handlSignUp = async ({
     values,
     setSubmitting,
@@ -15,7 +15,7 @@ const SignUpClient = () => {
   }: OnSignUpPayload) => {
     try {
       setSubmitting(true);
-      const result = await authBffService.signUp(values);
+      const result = await signUp(values);
       if ('error' in result) {
         throw result;
       }

@@ -59,12 +59,12 @@ export const routeUtils = {
   isApiAuthRoute: (pathname: string, apiAuthPrefix: string): boolean =>
     pathname.startsWith(apiAuthPrefix),
 
-  isPublicRoute: (pathname: string, publicRoutes: Set<string>): boolean =>
-    publicRoutes.has(pathname),
+  isPublicRoute: (pathname: string, publicRoutes: string[]): boolean =>
+    publicRoutes.includes(pathname),
 
-  isAuthRoute: (pathname: string, authRoutes: Set<string>): boolean =>
-    authRoutes.has(pathname),
+  isAuthRoute: (pathname: string, authRouteUrls: string[]): boolean =>
+    authRouteUrls.includes(pathname),
 
-  isProtectedRoute: (pathname: string, protectedRoutes: Set<string>): boolean =>
-    protectedRoutes.has(pathname),
+  isProtectedRoute: (pathname: string, protectedRoutes: string[]): boolean =>
+    protectedRoutes.includes(pathname),
 } as const;

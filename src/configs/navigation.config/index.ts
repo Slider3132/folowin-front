@@ -5,7 +5,7 @@ import type { NavigationTree } from '@/types/navigation';
 const navigationConfig: NavigationTree[] = [
   {
     key: 'dashboard',
-    path: '/',
+    path: '/dashboard',
     title: 'Dashboard',
     translateKey: 'nav.dashboard',
     icon: 'home',

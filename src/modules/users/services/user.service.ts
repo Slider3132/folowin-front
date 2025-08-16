@@ -1,4 +1,4 @@
-import { API } from '@/configs/api.routes.config';
+import { API } from '@/configs/api.endpoints.config';
 import { apiClient } from '@/http';
 import type { User } from '@/modules/users/types';
 

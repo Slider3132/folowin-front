@@ -1,4 +1,4 @@
-import { authApiService } from '@/services/auth/AuthApiService';
+import { authServerService } from '@/modules/auth/server/services/auth.server.service';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(req: NextRequest) {
@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { accessToken, refreshToken } =
-      await authApiService.signInWithGoogle(access_token);
+      await authServerService.signInWithGoogle(access_token);
 
     if (!accessToken || !refreshToken) {
       throw new Error('Missing tokens from backend');

@@ -1,6 +1,7 @@
 // src/utils/server-auth.ts
 import { COOKIES_KEY } from '@/constants/app.constant';
-import { Roles } from '@/types/user.type';
+
+import { Roles } from '@/modules/users';
 import { cookies } from 'next/headers';
 import {
   getAuthorityFromToken,

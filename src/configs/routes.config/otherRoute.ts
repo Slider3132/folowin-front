@@ -1,8 +1,9 @@
-import type { Routes } from '@/types/routes';
+import { Routes } from '@/types/routes';
 
 const otherRoute: Routes = {
-  '/access-denied': {
-    key: 'signIn',
+  resetPassword: {
+    url: '/reset-password',
+    key: 'resetPassword',
     authority: [],
     meta: {
       pageBackgroundType: 'plain',

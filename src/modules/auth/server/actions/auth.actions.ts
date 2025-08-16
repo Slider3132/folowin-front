@@ -1,7 +1,7 @@
 'use server';
 
 import { COOKIES_KEY } from '@/constants/app.constant';
-import { authApiService } from '@/services/auth/AuthApiService';
+import { authServerService } from '@/modules/auth/server/services/auth.server.service';
 import { cookies } from 'next/headers';
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -32,7 +32,7 @@ export async function refreshTokensFromCookie(): Promise<{
 
     // Получаем новые токены от API
     const { accessToken, refreshToken: newRefreshToken } =
-      await authApiService.refreshTokens(refreshToken);
+      await authServerService.refreshTokens(refreshToken);
 
     if (!accessToken) {
       return { success: false, error: 'No access token received' };

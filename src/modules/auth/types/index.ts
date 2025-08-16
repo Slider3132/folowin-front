@@ -1,4 +1,4 @@
-import { User } from '@/types/user.type';
+import { User } from '@/modules/users';
 
 export type SignInDto = {
   email: string;

@@ -1,6 +1,6 @@
 import type { NextAuthConfig } from 'next-auth';
 import Google from 'next-auth/providers/google';
-import { API } from './api.routes.config';
+import { API } from './api.endpoints.config';
 
 export default {
   providers: [

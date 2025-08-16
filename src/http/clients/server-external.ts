@@ -5,7 +5,7 @@ import type { ExtConfig } from '@/http/types';
 import axios, { type AxiosError } from 'axios';
 import { cookies } from 'next/headers';
 
-import { API } from '@/configs/api.routes.config';
+import { API } from '@/configs/api.endpoints.config';
 import { HttpClient } from '../HttpClient';
 
 const serverExternal = axios.create({
@@ -29,10 +29,6 @@ async function getServerToken(
 
 serverExternal.interceptors.request.use(async (config) => {
   const token = await getServerToken('ACCESS_TOKEN');
-  console.log('serverExternal.interceptors.request');
-
-  console.log({ token });
-
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }

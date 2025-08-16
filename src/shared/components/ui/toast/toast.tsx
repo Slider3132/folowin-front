@@ -1,4 +1,4 @@
-import { NotificationPlacement } from '@/types/components.types';
+import { NotificationPlacement } from '@/modules/notifications/types';
 import type { ReactNode } from 'react';
 import { PLACEMENT } from '../utils/constants';
 import type { ToastProps, ToastWrapperProps } from './ToastWrapper';

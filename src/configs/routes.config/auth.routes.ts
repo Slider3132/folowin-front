@@ -1,23 +1,28 @@
 import type { Routes } from '@/types/routes';
 
 const authRoutes: Routes = {
-  '/sign-in': {
+  signIn: {
+    url: '/sign-in',
     key: 'signIn',
     authority: [],
   },
-  '/sign-up': {
+  signUp: {
+    url: '/sign-up',
     key: 'signUp',
     authority: [],
   },
-  '/forgot-password': {
+  forgotPassword: {
+    url: '/forgot-password',
     key: 'forgotPassword',
     authority: [],
   },
-  '/reset-password': {
+  resetPassword: {
+    url: '/reset-password',
     key: 'resetPassword',
     authority: [],
   },
-  '/otp-verification': {
+  otpVerification: {
+    url: '/otp-verification',
     key: 'otpVerification',
     authority: [],
   },

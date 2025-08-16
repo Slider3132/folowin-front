@@ -3,11 +3,11 @@
 import appConfig from '@/configs/app.config';
 import { REDIRECT_URL_KEY } from '@/constants/app.constant';
 import SignIn, {
-  OnSignInPayload,
   OnOauthSignInPayload,
+  OnSignInPayload,
 } from '@/modules/auth/components/SignIn';
 import { useSignIn } from '@/modules/auth/hooks';
-import handleOAuthSignIn from '@/server/actions/auth/handleOauthSignIn';
+import handleOAuthSignIn from '@/modules/auth/server/actions/oauth-sign-in.action';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 const SignInClient = () => {

@@ -1,26 +1,27 @@
-import { LayoutType } from './theme'
-import type { LazyExoticComponent, ReactNode, JSX } from 'react'
+import type { JSX, LazyExoticComponent, ReactNode } from 'react';
+import { LayoutType } from './theme';
 
 export type PageHeaderProps = {
-    title?: string | ReactNode | LazyExoticComponent<() => JSX.Element>
-    description?: string | ReactNode
-    contained?: boolean
-    extraHeader?: string | ReactNode | LazyExoticComponent<() => JSX.Element>
-}
+  title?: string | ReactNode | LazyExoticComponent<() => JSX.Element>;
+  description?: string | ReactNode;
+  contained?: boolean;
+  extraHeader?: string | ReactNode | LazyExoticComponent<() => JSX.Element>;
+};
 
 export interface Meta {
-    pageContainerType?: 'default' | 'gutterless' | 'contained'
-    pageBackgroundType?: 'default' | 'plain'
-    header?: PageHeaderProps
-    footer?: boolean
-    layout?: LayoutType
+  pageContainerType?: 'default' | 'gutterless' | 'contained';
+  pageBackgroundType?: 'default' | 'plain';
+  header?: PageHeaderProps;
+  footer?: boolean;
+  layout?: LayoutType;
 }
 
 export type Route = {
-    key: string
-    authority: string[]
-    dynamicRoute?: boolean
-    meta?: Meta
-}
+  key: string;
+  url: string;
+  authority: string[];
+  dynamicRoute?: boolean;
+  meta?: Meta;
+};
 
-export type Routes = { [key: string]: Route }
+export type Routes = { [key: string]: Route };

@@ -14,10 +14,10 @@ export const API = {
     BASE: USER,
     PROFILE: `${USER}/me`,
     LIST: USER,
-    BY_ID: USER,
+    BY_ID: (id: string) => `${USER}/${id}`,
   },
   ORDER: {
     BASE: ORDER,
-    ById: (id: string) => `${ORDER}/${id}`,
+    BY_ID: (id: string) => `${ORDER}/${id}`,
   },
 };

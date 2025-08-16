@@ -1,6 +1,6 @@
+import { CommonProps } from '@/types/common';
 import classNames from 'classnames';
 import type { ComponentPropsWithRef, MouseEvent, ReactNode, Ref } from 'react';
-import type { CommonProps } from '../../../@types/common';
 
 export interface DayProps
   extends CommonProps,
