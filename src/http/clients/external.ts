@@ -1,4 +1,6 @@
 // src/http/clients/external.ts
+import { getAccessToken } from '$utils/cookie-tokens';
+import sleep from '$utils/sleep';
 import {
   calculateBackoffDelay,
   IDEMPOTENT_METHODS,
@@ -7,8 +9,6 @@ import {
 } from '@/http/error-utils';
 import { addMetaHeaders, isAuthEndpoint } from '@/http/request-utils';
 import type { ExtConfig } from '@/http/types';
-import { getAccessToken } from '@/utils/cookie-tokens';
-import sleep from '@/utils/sleep';
 import axios, { type AxiosError } from 'axios';
 
 import { API } from '@/configs/api.routes.config';

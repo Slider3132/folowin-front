@@ -1,7 +1,7 @@
-// Query keys factory for users
+// Factory for user-related React Query keys
 export const userQueryKeys = {
-  all: () => ['users'] as const,
-  profile: () => ['users', 'profile'] as const,
-  list: (filters?: unknown) => ['users', 'list', filters] as const,
-  detail: (id: string) => ['users', 'detail', id] as const,
+  all: ['users'] as const,
+  profile: () => [...userQueryKeys.all, 'profile'] as const,
+  list: () => [...userQueryKeys.all, 'list'] as const,
+  byId: (id: string | number) => [...userQueryKeys.all, 'byId', id] as const,
 };

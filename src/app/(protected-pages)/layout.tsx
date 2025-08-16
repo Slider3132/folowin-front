@@ -1,5 +1,5 @@
-import PostLoginLayout from '@/components/layouts/PostLoginLayout';
-import Loading from '@/components/shared/Loading';
+import PostLoginLayout from '$components/layouts/PostLoginLayout';
+import Loading from '$components/shared/Loading';
 import { ReactNode, Suspense } from 'react';
 
 interface ProtectedLayoutProps {

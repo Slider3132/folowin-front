@@ -1,12 +1,11 @@
 'use client';
 
-import type {
-  OnOauthSignInPayload,
-  OnSignInPayload,
-} from '@/components/auth/SignIn';
-import SignIn from '@/components/auth/SignIn';
 import appConfig from '@/configs/app.config';
 import { REDIRECT_URL_KEY } from '@/constants/app.constant';
+import SignIn, {
+  OnSignInPayload,
+  OnOauthSignInPayload,
+} from '@/modules/auth/components/SignIn';
 import { useSignIn } from '@/modules/auth/hooks';
 import handleOAuthSignIn from '@/server/actions/auth/handleOauthSignIn';
 import { useRouter, useSearchParams } from 'next/navigation';

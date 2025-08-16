@@ -1,7 +1,7 @@
+import { filterByRoles } from '$utils/filterByRoles';
+import { getServerRoles } from '$utils/server-auth';
 import navigationConfig from '@/configs/navigation.config';
 import { NavigationTree } from '@/types/navigation';
-import { filterByRoles } from '@/utils/filterByRoles';
-import { getServerRoles } from '@/utils/server-auth';
 
 export async function getNavigation(): Promise<NavigationTree[]> {
   try {

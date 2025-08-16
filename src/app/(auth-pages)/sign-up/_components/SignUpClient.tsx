@@ -1,10 +1,8 @@
 'use client';
 
-import type { OnSignUpPayload } from '@/components/auth/SignUp';
-import SignUp from '@/components/auth/SignUp';
-import Notification from '@/components/ui/Notification';
-import toast from '@/components/ui/toast';
+import SignUp, { OnSignUpPayload } from '@/modules/auth/components/SignUp';
 import { authBffService } from '@/services/auth/AuthBffService';
+import { Notification, toast } from '@/shared/components/ui';
 import { useRouter } from 'next/navigation';
 
 const SignUpClient = () => {

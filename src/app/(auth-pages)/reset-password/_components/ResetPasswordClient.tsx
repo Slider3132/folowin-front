@@ -1,7 +1,8 @@
 'use client';
 
-import type { OnResetPasswordSubmitPayload } from '@/components/auth/ResetPassword';
-import ResetPassword from '@/components/auth/ResetPassword';
+import ResetPassword, {
+  OnResetPasswordSubmitPayload,
+} from '@/modules/auth/components/ResetPassword';
 import { authBffService } from '@/services/auth/AuthBffService';
 
 import { useSearchParams } from 'next/navigation';

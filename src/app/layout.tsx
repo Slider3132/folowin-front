@@ -1,6 +1,6 @@
+import NavigationProvider from '$components/template/Navigation/NavigationProvider';
+import ThemeProvider from '$components/template/Theme/ThemeProvider';
 import '@/assets/styles/app.css';
-import NavigationProvider from '@/components/template/Navigation/NavigationProvider';
-import ThemeProvider from '@/components/template/Theme/ThemeProvider';
 import pageMetaConfig from '@/configs/page-meta.config';
 import ClientProviders from '@/providers';
 import { getNavigation } from '@/server/actions/navigation/getNavigation';

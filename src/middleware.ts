@@ -9,11 +9,11 @@ import {
 import { COOKIES_KEY, REDIRECT_URL_KEY } from '@/constants/app.constant';
 import { HttpMethods, type RouteHandler } from '@/types/middleware';
 import {
-  buildRedirectUrl,
-  extractFullUrl,
-  hasRequiredRole,
   routeUtils,
-} from '@/utils/middleware.utils';
+  extractFullUrl,
+  buildRedirectUrl,
+  hasRequiredRole,
+} from './shared/utils';
 
 const publicRoutes = new Set(Object.keys(_publicRoutes));
 const authRoutes = new Set(Object.keys(_authRoutes));

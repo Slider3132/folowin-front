@@ -19,11 +19,14 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@/modules/*": ["./src/modules/*"],
-      "@/shared/*": ["./src/shared/*"],
-      "@/http/*": ["./src/http/*"],
-      "@/configs/*": ["./src/configs/*"],
-      "@/types/*": ["./src/types/*"]
+      "@modules/*": ["./src/modules/*"],
+      "@shared/*": ["./src/shared/*"],
+      "@http/*": ["./src/http/*"],
+      "@configs/*": ["./src/configs/*"],
+      "$utils/*": ["./src/shared/utils/*"],
+      "$components/*": ["./src/shared/components/*"],
+      "$hooks/*": ["./src/shared/hooks/*"],
+      "@types/*": ["./src/types/*"]
     },
     "target": "ES2017"
   },

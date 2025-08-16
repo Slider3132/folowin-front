@@ -1,9 +1,10 @@
 'use client';
 
-import type { OnForgotPasswordSubmitPayload } from '@/components/auth/ForgotPassword';
-import ForgotPassword from '@/components/auth/ForgotPassword';
-import Notification from '@/components/ui/Notification';
-import { toast } from '@/components/ui/toast';
+import Notification from '$components/ui/Notification';
+import { toast } from '$components/ui/toast';
+import ForgotPassword, {
+  OnForgotPasswordSubmitPayload,
+} from '@/modules/auth/components/ForgotPassword';
 import { authBffService } from '@/services/auth/AuthBffService';
 
 const ForgotPasswordClient = () => {

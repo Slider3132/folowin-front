@@ -1,4 +1,4 @@
-import { ResetPasswordFormSchema } from '@/components/auth/ResetPassword/ResetPasswordForm';
+import { ResetPasswordFormSchema } from '$components/auth/ResetPassword/ResetPasswordForm';
 import { bffClient } from '../../http';
 
 import { API } from '@/configs/api.routes.config';
