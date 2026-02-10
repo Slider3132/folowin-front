@@ -12,3 +12,4 @@ export * from './useScrollTop';
 export * from './useTheme';
 export * from './useTimeOutMessage';
 export * from './useTranslation';
+export { default as useDebounceValue } from './useDebounceValue';

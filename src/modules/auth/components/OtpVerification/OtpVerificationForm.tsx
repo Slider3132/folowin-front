@@ -2,7 +2,7 @@
 
 import OtpInput from '$components/shared/OtpInput';
 import Button from '$components/ui/Button';
-import { Form, FormItem } from '$components/ui/Form';
+import { FForm, FFormItem } from '$components/ui/Form';
 import sleep from '$utils/sleep';
 import type { CommonProps } from '@/types/common';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -51,15 +51,13 @@ const OtpVerificationForm = (props: OtpVerificationFormProps) => {
       setMessage?.(typeof errors === 'string' ? errors : 'Some error occured!');
       setSubmitting(false);
     }
-
-    console.log('otp', otp);
     setSubmitting(false);
   };
 
   return (
     <div className={className}>
-      <Form onSubmit={handleSubmit(onOtpSend)}>
-        <FormItem
+      <FForm onSubmit={handleSubmit(onOtpSend)}>
+        <FFormItem
           invalid={Boolean(errors.otp)}
           errorMessage={errors.otp?.message}
         >
@@ -75,11 +73,11 @@ const OtpVerificationForm = (props: OtpVerificationFormProps) => {
               />
             )}
           />
-        </FormItem>
+        </FFormItem>
         <Button block loading={isSubmitting} variant="solid" type="submit">
           {isSubmitting ? 'Verifying...' : 'Verify OTP'}
         </Button>
-      </Form>
+      </FForm>
     </div>
   );
 };

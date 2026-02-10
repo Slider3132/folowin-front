@@ -1,3 +1,5 @@
+'use client';
+
 import type { CheckboxProps } from '$components/ui/Checkbox';
 import Checkbox from '$components/ui/Checkbox';
 import Pagination from '$components/ui/Pagination';
@@ -127,7 +129,7 @@ function DataTable<T>(props: DataTableProps<T>) {
     pagingData = {
       total: 0,
       pageIndex: 1,
-      pageSize: 10,
+      pageSize: 50,
     },
     checkboxChecked,
     indeterminateCheckboxChecked,
@@ -146,7 +148,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         value: number,
         label: `${number} / page`,
       })),
-    [pageSizes]
+    [pageSizes],
   );
 
   useEffect(() => {
@@ -161,7 +163,7 @@ function DataTable<T>(props: DataTableProps<T>) {
 
   const handleIndeterminateCheckBoxChange = (
     checked: boolean,
-    rows: Row<T>[]
+    rows: Row<T>[],
   ) => {
     if (!loading) {
       onIndeterminateCheckBoxChange?.(checked, rows);
@@ -194,7 +196,7 @@ function DataTable<T>(props: DataTableProps<T>) {
               onIndeterminateCheckBoxChange={(e) => {
                 handleIndeterminateCheckBoxChange(
                   e.target.checked,
-                  table.getRowModel().rows
+                  table.getRowModel().rows,
                 );
               }}
             />
@@ -267,111 +269,121 @@ function DataTable<T>(props: DataTableProps<T>) {
   };
 
   return (
-    <Loading loading={Boolean(loading && data.length !== 0)} type="cover">
-      <Table {...rest}>
-        <THead>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <Tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                return (
-                  <Th key={header.id} colSpan={header.colSpan}>
-                    {header.isPlaceholder ? null : (
-                      <div
-                        className={classNames(
-                          header.column.getCanSort() &&
-                            'cursor-pointer select-none point',
-                          loading && 'pointer-events-none'
-                        )}
-                        onClick={header.column.getToggleSortingHandler()}
-                      >
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                        {header.column.getCanSort() && (
-                          <Sorter sort={header.column.getIsSorted()} />
-                        )}
-                      </div>
-                    )}
-                  </Th>
-                );
-              })}
-            </Tr>
-          ))}
-        </THead>
-        {loading && data.length === 0 ? (
-          <TableRowSkeleton
-            columns={(finalColumns as Array<T>).length}
-            rows={pagingData.pageSize}
-            avatarInColumns={skeletonAvatarColumns}
-            avatarProps={skeletonAvatarProps}
-          />
-        ) : (
-          <TBody>
-            {noData ? (
-              <Tr>
-                <Td
-                  className="hover:bg-transparent"
-                  colSpan={finalColumns.length}
-                >
-                  <div className="flex flex-col items-center gap-4">
-                    {customNoDataIcon ? (
-                      customNoDataIcon
-                    ) : (
-                      <>
-                        <FileNotFound />
-                        <span className="font-semibold">No data found!</span>
-                      </>
-                    )}
-                  </div>
-                </Td>
-              </Tr>
-            ) : (
-              table
-                .getRowModel()
-                .rows.slice(0, pageSize)
-                .map((row) => {
-                  return (
-                    <Tr key={row.id}>
-                      {row.getVisibleCells().map((cell) => {
-                        return (
-                          <Td
-                            key={cell.id}
-                            style={{
-                              width: cell.column.getSize(),
-                            }}
+    <Loading
+      loading={Boolean(loading && data.length !== 0)}
+      type="cover"
+      className="h-full flex flex-col"
+    >
+      <div className="flex-1 min-h-0 flex flex-col">
+        <div className="flex-1 min-h-0 overflow-auto border-b border-gray-200 dark:border-gray-700">
+          <Table {...rest} overflow={false}>
+            <THead className="sticky top-0 z-10 bg-white dark:bg-gray-800 shadow-sm">
+              {table.getHeaderGroups().map((headerGroup) => (
+                <Tr key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    return (
+                      <Th key={header.id} colSpan={header.colSpan}>
+                        {header.isPlaceholder ? null : (
+                          <div
+                            className={classNames(
+                              header.column.getCanSort() &&
+                                'cursor-pointer select-none point',
+                              loading && 'pointer-events-none',
+                            )}
+                            onClick={header.column.getToggleSortingHandler()}
                           >
                             {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
+                              header.column.columnDef.header,
+                              header.getContext(),
                             )}
-                          </Td>
-                        );
-                      })}
-                    </Tr>
-                  );
-                })
+                            {header.column.getCanSort() && (
+                              <Sorter sort={header.column.getIsSorted()} />
+                            )}
+                          </div>
+                        )}
+                      </Th>
+                    );
+                  })}
+                </Tr>
+              ))}
+            </THead>
+            {loading && data.length === 0 ? (
+              <TableRowSkeleton
+                columns={(finalColumns as Array<T>).length}
+                rows={pagingData.pageSize}
+                avatarInColumns={skeletonAvatarColumns}
+                avatarProps={skeletonAvatarProps}
+              />
+            ) : (
+              <TBody>
+                {noData ? (
+                  <Tr>
+                    <Td
+                      className="hover:bg-transparent"
+                      colSpan={finalColumns.length}
+                    >
+                      <div className="flex flex-col items-center gap-4">
+                        {customNoDataIcon ? (
+                          customNoDataIcon
+                        ) : (
+                          <>
+                            <FileNotFound />
+                            <span className="font-semibold">No data found!</span>
+                          </>
+                        )}
+                      </div>
+                    </Td>
+                  </Tr>
+                ) : (
+                  table
+                    .getRowModel()
+                    .rows.slice(0, pageSize)
+                    .map((row) => {
+                      return (
+                        <Tr key={row.id}>
+                          {row.getVisibleCells().map((cell) => {
+                            return (
+                              <Td
+                                key={cell.id}
+                                style={{
+                                  width: cell.column.getSize(),
+                                }}
+                              >
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext(),
+                                )}
+                              </Td>
+                            );
+                          })}
+                        </Tr>
+                      );
+                    })
+                )}
+              </TBody>
             )}
-          </TBody>
-        )}
-      </Table>
-      <div className="flex items-center justify-between mt-4">
-        <Pagination
-          pageSize={pageSize}
-          currentPage={pageIndex}
-          total={total}
-          onChange={handlePaginationChange}
-        />
-        <div style={{ minWidth: 130 }}>
-          <Select
-            instanceId={instanceId}
-            size="sm"
-            menuPlacement="top"
-            isSearchable={false}
-            value={pageSizeOption.filter((option) => option.value === pageSize)}
-            options={pageSizeOption}
-            onChange={(option) => handleSelectChange(option?.value)}
+          </Table>
+        </div>
+        <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700 shrink-0">
+          <Pagination
+            pageSize={pageSize}
+            currentPage={pageIndex}
+            total={total}
+            onChange={handlePaginationChange}
           />
+          <div style={{ minWidth: 130 }}>
+            <Select
+              instanceId={instanceId}
+              size="sm"
+              menuPlacement="top"
+              isSearchable={false}
+              value={pageSizeOption.filter(
+                (option) => option.value === pageSize,
+              )}
+              options={pageSizeOption}
+              onChange={(option) => handleSelectChange(option?.value)}
+            />
+          </div>
         </div>
       </div>
     </Loading>

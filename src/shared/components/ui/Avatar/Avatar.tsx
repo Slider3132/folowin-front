@@ -1,3 +1,4 @@
+'use client';
 import type { CommonProps, TypeAttributes } from '@/types/common';
 import classNames from 'classnames';
 import type { ReactNode, Ref } from 'react';

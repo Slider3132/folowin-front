@@ -1,3 +1,4 @@
+'use client';
 import classNames from 'classnames';
 import { useCallback, useState } from 'react';
 import CloseButton from '../CloseButton';
@@ -51,7 +52,7 @@ const Notification = (props: NotificationProps) => {
         }, 400);
       }
     },
-    [onClose, clear, triggerByToast]
+    [onClose, clear, triggerByToast],
   );
 
   const notificationClass = classNames('notification', className);
@@ -81,7 +82,7 @@ const Notification = (props: NotificationProps) => {
             <div
               className={classNames(
                 'notification-title',
-                children ? 'mb-2' : ''
+                children ? 'mb-2' : '',
               )}
             >
               {title}
@@ -90,7 +91,7 @@ const Notification = (props: NotificationProps) => {
           <div
             className={classNames(
               'notification-description',
-              !title && children ? 'mt-1' : ''
+              !title && children ? 'mt-1' : '',
             )}
           >
             {children}

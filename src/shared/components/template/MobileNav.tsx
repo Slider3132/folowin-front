@@ -1,3 +1,4 @@
+'use client';
 import NavToggle from '$components/shared/NavToggle';
 import Drawer from '$components/ui/Drawer';
 import useNavigation from '$hooks/useNavigation';

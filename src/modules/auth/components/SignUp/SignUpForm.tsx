@@ -1,7 +1,7 @@
 'use client';
 
 import Button from '$components/ui/Button';
-import { Form, FormItem } from '$components/ui/Form';
+import { FForm, FFormItem } from '$components/ui/Form';
 import Input from '$components/ui/Input';
 import { SignUpDto } from '@/modules/auth/types';
 import type { CommonProps } from '@/types/common';
@@ -75,8 +75,8 @@ const SignUpForm = (props: SignUpFormProps) => {
 
   return (
     <div className={className}>
-      <Form onSubmit={handleSubmit(handleSignUp)}>
-        <FormItem
+      <FForm onSubmit={handleSubmit(handleSignUp)}>
+        <FFormItem
           label="Fist name"
           invalid={Boolean(errors.firstName)}
           errorMessage={errors.firstName?.message}
@@ -93,8 +93,8 @@ const SignUpForm = (props: SignUpFormProps) => {
               />
             )}
           />
-        </FormItem>
-        <FormItem
+        </FFormItem>
+        <FFormItem
           label="Last name"
           invalid={Boolean(errors.lastName)}
           errorMessage={errors.lastName?.message}
@@ -111,8 +111,8 @@ const SignUpForm = (props: SignUpFormProps) => {
               />
             )}
           />
-        </FormItem>
-        <FormItem
+        </FFormItem>
+        <FFormItem
           label="Phone"
           invalid={Boolean(errors.phone)}
           errorMessage={errors.phone?.message}
@@ -129,8 +129,8 @@ const SignUpForm = (props: SignUpFormProps) => {
               />
             )}
           />
-        </FormItem>
-        <FormItem
+        </FFormItem>
+        <FFormItem
           label="Email"
           invalid={Boolean(errors.email)}
           errorMessage={errors.email?.message}
@@ -147,8 +147,8 @@ const SignUpForm = (props: SignUpFormProps) => {
               />
             )}
           />
-        </FormItem>
-        <FormItem
+        </FFormItem>
+        <FFormItem
           label="Password"
           invalid={Boolean(errors.password)}
           errorMessage={errors.password?.message}
@@ -165,8 +165,8 @@ const SignUpForm = (props: SignUpFormProps) => {
               />
             )}
           />
-        </FormItem>
-        <FormItem
+        </FFormItem>
+        <FFormItem
           label="Confirm Password"
           invalid={Boolean(errors.confirmPassword)}
           errorMessage={errors.confirmPassword?.message}
@@ -183,11 +183,11 @@ const SignUpForm = (props: SignUpFormProps) => {
               />
             )}
           />
-        </FormItem>
+        </FFormItem>
         <Button block loading={isSubmitting} variant="solid" type="submit">
           {isSubmitting ? 'Creating Account...' : 'Sign Up'}
         </Button>
-      </Form>
+      </FForm>
     </div>
   );
 };

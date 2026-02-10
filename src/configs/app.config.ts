@@ -11,7 +11,7 @@ const appConfig: AppConfig = {
   authenticatedEntryPath: '/dashboard',
   unAuthenticatedEntryPath: '/sign-in',
   locale: 'ua',
-  activeNavTranslation: false,
+  activeNavTranslation: true,
 };
 
 export default appConfig;

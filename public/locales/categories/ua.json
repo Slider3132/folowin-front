@@ -1,0 +1,52 @@
+{
+  "moduleTitle": "Категорії",
+  "list": {
+    "title": "Категорії",
+    "subtitle": "Управління категоріями товарів",
+    "addCategory": "Додати категорію",
+    "searchPlaceholder": "Пошук за назвою...",
+    "columns": {
+      "name": "Назва",
+      "parent": "Батьківська категорія",
+      "slug": "Slug",
+      "products": "Товарів",
+      "status": "Статус",
+      "actions": "Дії"
+    },
+    "status": {
+      "active": "Активна",
+      "inactive": "Неактивна"
+    },
+    "pagination": {
+      "showing": "Показано {count} з {total} записів",
+      "page": "Сторінка {current} з {total}",
+      "prev": "Назад",
+      "next": "Вперед"
+    },
+    "empty": "Категорії не знайдено",
+    "productsCount": "{count} товар(ів)",
+    "viewToggle": {
+      "table": "Таблиця",
+      "tree": "Дерево"
+    },
+    "actions": {
+      "edit": "Редагувати",
+      "delete": "Видалити"
+    }
+  },
+  "actions": {
+    "create": "Створити категорію",
+    "edit": "Редагувати категорію",
+    "delete": "Видалити категорію",
+    "view": "Переглянути категорію"
+  },
+  "messages": {
+    "success": "Операція успішна",
+    "error": "Сталася помилка",
+    "deleteConfirm": "Ви впевнені, що хочете видалити цю категорію?",
+    "createSuccess": "Категорію створено!",
+    "updateSuccess": "Категорію оновлено!",
+    "deleteSuccess": "Категорію видалено!",
+    "noData": "Категорії не знайдено"
+  }
+}

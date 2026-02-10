@@ -12,6 +12,7 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": true,
+    "baseUrl": ".",
     "plugins": [
       {
         "name": "next"
@@ -23,13 +24,18 @@
       "@shared/*": ["./src/shared/*"],
       "@http/*": ["./src/http/*"],
       "@configs/*": ["./src/configs/*"],
+      "$http": ["./src/http"],
+      "$http/*": ["./src/http/*"],
+      "$types": ["./src/types"],
+      "$types/*": ["./src/types/*"],
+      "$utils": ["./src/shared/utils"],
       "$utils/*": ["./src/shared/utils/*"],
       "$components/*": ["./src/shared/components/*"],
-      "$hooks/*": ["./src/shared/hooks/*"],
-      "@types/*": ["./src/types/*"]
+      "$hooks": ["./src/shared/hooks"],
+      "$hooks/*": ["./src/shared/hooks/*"]
     },
     "target": "ES2017"
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "src/app/(protected-pages)/orders copy/**"]
 }

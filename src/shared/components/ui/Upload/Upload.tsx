@@ -69,7 +69,7 @@ const Upload = (props: UploadProps) => {
       </Notification>,
       {
         placement: 'top-center',
-      }
+      },
     );
   };
 
@@ -185,7 +185,7 @@ const Upload = (props: UploadProps) => {
     draggable && !disabled && `hover:${draggableEventFeedbackClass}`,
     draggable && disabled && 'disabled',
     dragOver && draggableEventFeedbackClass,
-    className
+    className,
   );
 
   const uploadInputClass = classNames('upload-input', draggable && `draggable`);

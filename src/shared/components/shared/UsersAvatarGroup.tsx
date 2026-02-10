@@ -1,3 +1,5 @@
+'use client';
+
 import type { AvatarGroupProps, AvatarProps } from '$components/ui/Avatar';
 import Avatar from '$components/ui/Avatar';
 import Tooltip from '$components/ui/Tooltip';

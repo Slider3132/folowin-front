@@ -1,3 +1,5 @@
+'use client';
+
 import type { DrawerProps } from '$components/ui/Drawer';
 import Drawer from '$components/ui/Drawer';
 import type { Ref } from 'react';

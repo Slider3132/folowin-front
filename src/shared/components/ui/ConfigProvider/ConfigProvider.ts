@@ -1,3 +1,4 @@
+'use client';
 import type { TypeAttributes } from '@/types/common';
 import { createContext, useContext } from 'react';
 import { SIZES } from '../utils/constants';

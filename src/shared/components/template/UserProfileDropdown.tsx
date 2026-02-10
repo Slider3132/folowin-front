@@ -37,7 +37,7 @@ const _UserDropdown = () => {
   useEffect(() => {
     if (isLogoutError || isLogoutSuccess) {
       clearAccessToken();
-      push(authRoutes.signIn.url);
+      push(authRoutes['/sign-in'].url);
     }
   }, [isLogoutError, isLogoutSuccess]);
 

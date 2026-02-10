@@ -2,6 +2,7 @@ import type { JSX, LazyExoticComponent, ReactNode } from 'react';
 import { LayoutType } from './theme';
 
 export type PageHeaderProps = {
+  translationKey?: string;
   title?: string | ReactNode | LazyExoticComponent<() => JSX.Element>;
   description?: string | ReactNode;
   contained?: boolean;

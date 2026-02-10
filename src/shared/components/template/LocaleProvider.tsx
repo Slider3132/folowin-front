@@ -1,33 +1,32 @@
-'use client'
-import { useEffect } from 'react'
-import { NextIntlClientProvider } from 'next-intl'
-import { dateLocales } from '@/i18n/dateLocales'
-import dayjs from 'dayjs'
+'use client';
 
-import type { AbstractIntlMessages } from 'next-intl'
+import dayjs from 'dayjs';
+import { NextIntlClientProvider } from 'next-intl';
+import { useEffect } from 'react';
+
+import { dateLocales } from '@/i18n/dateLocales';
+import type { AbstractIntlMessages } from 'next-intl';
 
 type LocaleProvider = {
-    messages: AbstractIntlMessages
-    children: React.ReactNode
-    locale: string
-}
+  messages: AbstractIntlMessages;
+  children: React.ReactNode;
+  locale: string;
+};
 
 const LocaleProvider = ({ messages, children, locale }: LocaleProvider) => {
-    useEffect(() => {
-        dateLocales[locale]().then(() => {
-            dayjs.locale(locale)
-        })
-    }, [locale])
+  useEffect(() => {
+    (dateLocales[locale] ? dateLocales[locale] : dateLocales['en'])().then(
+      () => {
+        dayjs.locale(locale);
+      }
+    );
+  }, [locale]);
 
-    return (
-        <NextIntlClientProvider
-            messages={messages}
-            locale={locale}
-            timeZone="UTC"
-        >
-            {children}
-        </NextIntlClientProvider>
-    )
-}
+  return (
+    <NextIntlClientProvider messages={messages} locale={locale} timeZone="UTC">
+      {children}
+    </NextIntlClientProvider>
+  );
+};
 
-export default LocaleProvider
+export default LocaleProvider;

@@ -2,7 +2,7 @@
 
 import PasswordInput from '$components/shared/PasswordInput';
 import Button from '$components/ui/Button';
-import { Form, FormItem } from '$components/ui/Form';
+import { FForm, FFormItem } from '$components/ui/Form';
 import type { CommonProps } from '@/types/common';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
@@ -79,8 +79,8 @@ const ResetPasswordForm = (props: ResetPasswordFormProps) => {
   return (
     <div className={className}>
       {!resetComplete ? (
-        <Form onSubmit={handleSubmit(handleResetPassword)}>
-          <FormItem
+        <FForm onSubmit={handleSubmit(handleResetPassword)}>
+          <FFormItem
             label="Password"
             invalid={Boolean(errors.newPassword)}
             errorMessage={errors.newPassword?.message}
@@ -96,8 +96,8 @@ const ResetPasswordForm = (props: ResetPasswordFormProps) => {
                 />
               )}
             />
-          </FormItem>
-          <FormItem
+          </FFormItem>
+          <FFormItem
             label="Confirm Password"
             invalid={Boolean(errors.confirmPassword)}
             errorMessage={errors.confirmPassword?.message}
@@ -113,11 +113,11 @@ const ResetPasswordForm = (props: ResetPasswordFormProps) => {
                 />
               )}
             />
-          </FormItem>
+          </FFormItem>
           <Button block loading={isSubmitting} variant="solid" type="submit">
             {isSubmitting ? 'Submiting...' : 'Submit'}
           </Button>
-        </Form>
+        </FForm>
       ) : (
         <>{children}</>
       )}

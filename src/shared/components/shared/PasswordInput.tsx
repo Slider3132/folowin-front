@@ -1,3 +1,5 @@
+'use client';
+
 import { Input, InputProps } from '$components/ui/Input';
 import type { MouseEvent, Ref } from 'react';
 import { useState } from 'react';

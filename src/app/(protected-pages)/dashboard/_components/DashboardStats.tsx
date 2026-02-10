@@ -6,9 +6,6 @@ interface DashboardStatsProps {
 
 // ✅ Серверный компонент - fetchит данные на сервере
 export default async function DashboardStats({ userId }: DashboardStatsProps) {
-  // Эмуляция задержки API
-  await new Promise((resolve) => setTimeout(resolve, 2000));
-
   // Реальный fetch данных
   try {
     const stats = await fetch(

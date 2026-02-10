@@ -1,3 +1,4 @@
+'use client';
 import Input, { InputProps } from '$components/ui/Input';
 import {
   autoUpdate,

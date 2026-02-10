@@ -2,7 +2,7 @@
 
 import PasswordInput from '$components/shared/PasswordInput';
 import Button from '$components/ui/Button';
-import { Form, FormItem } from '$components/ui/Form';
+import { FForm, FFormItem } from '$components/ui/Form';
 import Input from '$components/ui/Input';
 import classNames from '$utils/classNames';
 import { useState } from 'react';
@@ -67,8 +67,8 @@ const SignInForm = (props: SignInFormProps) => {
 
   return (
     <div className={className}>
-      <Form onSubmit={handleSubmit(handleSignIn)}>
-        <FormItem
+      <FForm onSubmit={handleSubmit(handleSignIn)}>
+        <FFormItem
           label="Email"
           invalid={Boolean(errors.email)}
           errorMessage={errors.email?.message}
@@ -85,8 +85,8 @@ const SignInForm = (props: SignInFormProps) => {
               />
             )}
           />
-        </FormItem>
-        <FormItem
+        </FFormItem>
+        <FFormItem
           label="Password"
           invalid={Boolean(errors.password)}
           errorMessage={errors.password?.message}
@@ -108,12 +108,12 @@ const SignInForm = (props: SignInFormProps) => {
               />
             )}
           />
-        </FormItem>
+        </FFormItem>
         {passwordHint}
         <Button block loading={isSubmitting} variant="solid" type="submit">
           {isSubmitting ? 'Signing in...' : 'Sign In'}
         </Button>
-      </Form>
+      </FForm>
     </div>
   );
 };

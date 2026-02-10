@@ -1,3 +1,5 @@
+'use client';
+
 import type { InputProps } from '$components/ui/Input';
 import Input from '$components/ui/Input';
 import useDebounce from '$hooks/useDebounce';

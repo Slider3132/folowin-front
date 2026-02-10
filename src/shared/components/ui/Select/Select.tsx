@@ -1,5 +1,5 @@
 import type { CommonProps, TypeAttributes } from '@/types/common';
-import type { JSX, Ref } from 'react';
+import { type JSX, type Ref, useId } from 'react';
 import { HiChevronDown, HiX } from 'react-icons/hi';
 import type {
   ClassNamesConfig,
@@ -104,6 +104,7 @@ function Select<
 
   return (
     <Component<Option, IsMulti, Group>
+      instanceId={useId()}
       className={selectClass}
       classNames={
         {

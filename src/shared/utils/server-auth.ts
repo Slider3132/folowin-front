@@ -1,7 +1,7 @@
 // src/utils/server-auth.ts
 import { COOKIES_KEY } from '@/constants/app.constant';
 
-import { Roles } from '@/modules/users';
+import { UserRole } from '$types';
 import { cookies } from 'next/headers';
 import {
   getAuthorityFromToken,
@@ -9,7 +9,7 @@ import {
   isTokenExpired,
 } from './jwt-decode';
 
-export async function getServerRoles(): Promise<Roles[]> {
+export async function getServerRoles(): Promise<UserRole[]> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(COOKIES_KEY.ACCESS_TOKEN)?.value;

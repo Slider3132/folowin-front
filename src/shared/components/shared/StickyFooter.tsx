@@ -1,3 +1,5 @@
+'use client';
+
 import useDebounce from '$hooks/useDebounce';
 import classNames from 'classnames';
 import type { HTMLAttributes } from 'react';
@@ -29,7 +31,7 @@ const StickyFooter = (props: StickyFooterProps) => {
         console.log(
           'e.intersectionRatio < 1',
           e.intersectionRatio,
-          e.intersectionRatio < 1
+          e.intersectionRatio < 1,
         );
         if (!(e.intersectionRatio < 1)) {
           window.scrollTo({
@@ -41,7 +43,7 @@ const StickyFooter = (props: StickyFooterProps) => {
       },
       {
         threshold: [1],
-      }
+      },
     );
 
     observer.observe(cachedRef as Element);
@@ -58,7 +60,7 @@ const StickyFooter = (props: StickyFooterProps) => {
       className={classNames(
         'static -bottom-[1px]',
         className,
-        isSticky ? classNames(stickyClass, 'sticky') : defaultClass
+        isSticky ? classNames(stickyClass, 'sticky') : defaultClass,
       )}
       {...rest}
     >

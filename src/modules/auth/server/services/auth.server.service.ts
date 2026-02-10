@@ -20,7 +20,6 @@ export const authServerService = {
         Authorization: `Bearer ${refreshToken}`,
         'Content-Type': 'application/json',
       },
-      timeout: 30000,
     });
     return response;
   },

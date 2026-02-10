@@ -8,6 +8,7 @@ import {
 import type { CommonProps } from '@/types/common';
 import type { Meta, PageHeaderProps } from '@/types/routes';
 
+import { useTranslation } from '@/shared/hooks';
 import useLayout from '@/shared/hooks/useLayout';
 import classNames from 'classnames';
 import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react';
@@ -50,12 +51,14 @@ const CustomHeader = <T extends ElementType>({
 
 export const PageContainerHeader = ({
   title,
+  translationKey,
   contained,
   extraHeader,
   customeHeader,
   gutterLess,
   className,
 }: PageContainerHeaderProps) => {
+  const t = useTranslation(translationKey);
   if (!title && !extraHeader) return null;
 
   return (
@@ -64,7 +67,7 @@ export const PageContainerHeader = ({
         contained && 'container mx-auto',
         'flex items-center justify-between mb-4',
         gutterLess && 'mt-4',
-        className
+        className,
       )}
     >
       <div>
@@ -73,7 +76,7 @@ export const PageContainerHeader = ({
           (customeHeader ? (
             customeHeader()
           ) : (
-            <h3 className="font-bold">{title}</h3>
+            <h3 className="font-bold">{t(title)}</h3>
           ))}
         <Suspense fallback={<></>}>
           {title && typeof title !== 'string' && (
@@ -111,7 +114,7 @@ export const PageContainerFooter = ({
 }: PageContainerFooterProps) => {
   if (!footer) return null;
 
-  return <Footer className={className} pageContainerType={pageContainerType} />;
+  // return <Footer className={className} pageContainerType={pageContainerType} />;
 };
 
 const PageContainer = (props: PageContainerProps) => {
@@ -150,7 +153,7 @@ const PageContainer = (props: PageContainerProps) => {
         <div
           className={classNames(
             defaultClass,
-            pageBackgroundType === 'plain' && 'bg-white dark:bg-gray-900'
+            pageBackgroundType === 'plain' && 'bg-white dark:bg-gray-900',
           )}
         >
           <main className="h-full">
@@ -159,7 +162,7 @@ const PageContainer = (props: PageContainerProps) => {
                 pageContainerDefaultClass,
                 pageContainerType !== 'gutterless' && pageContainerGutterClass,
                 pageContainerType === 'contained' && 'container mx-auto',
-                !footer && 'pb-0 sm:pb-0 md:pb-0'
+                !footer && 'pb-0 sm:pb-0 md:pb-0',
               )}
             >
               <PageContainerHeader

@@ -1,3 +1,4 @@
+'use client';
 import type { CommonProps } from '@/types/common';
 import classNames from 'classnames';
 import type { ChangeEvent, Ref } from 'react';

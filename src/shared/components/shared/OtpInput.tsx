@@ -1,3 +1,5 @@
+'use client';
+
 import Input from '$components/ui/Input';
 import classNames from '$utils/classNames';
 import type { ChangeEvent, ClipboardEvent, KeyboardEvent } from 'react';
@@ -93,7 +95,7 @@ const OTPInput = ({
             ref={setRef(index)}
             className={classNames(
               'text-center text-lg h-[58px] w-[58px]',
-              inputClass
+              inputClass,
             )}
             type="text"
             inputMode="numeric"

@@ -1,15 +1,15 @@
 // src/utils/client-auth.ts
 import { COOKIES_KEY } from '@/constants/app.constant';
 
-import { Roles } from '@/modules/users';
 import Cookies from 'js-cookie';
 import {
   getAuthorityFromToken,
   getRolesFromToken,
   isTokenExpired,
 } from './jwt-decode';
+import { UserRole } from '$types';
 
-export function getClientRoles(): Roles[] {
+export function getClientRoles(): UserRole[] {
   try {
     const token = Cookies.get(COOKIES_KEY.ACCESS_TOKEN);
 

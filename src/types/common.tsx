@@ -32,6 +32,6 @@ export type TableQueries = {
 };
 
 export type PageProps = {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; id: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };

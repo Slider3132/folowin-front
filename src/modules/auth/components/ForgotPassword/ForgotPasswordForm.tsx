@@ -1,7 +1,7 @@
 'use client';
 
 import Button from '$components/ui/Button';
-import { Form, FormItem } from '$components/ui/Form';
+import { FForm, FFormItem } from '$components/ui/Form';
 import Input from '$components/ui/Input';
 import type { CommonProps } from '@/types/common';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -70,8 +70,8 @@ const ForgotPasswordForm = (props: ForgotPasswordFormProps) => {
   return (
     <div className={className}>
       {!emailSent ? (
-        <Form onSubmit={handleSubmit(onForgotPassword)}>
-          <FormItem
+        <FForm onSubmit={handleSubmit(onForgotPassword)}>
+          <FFormItem
             label="Email"
             invalid={Boolean(errors.email)}
             errorMessage={errors.email?.message}
@@ -88,11 +88,11 @@ const ForgotPasswordForm = (props: ForgotPasswordFormProps) => {
                 />
               )}
             />
-          </FormItem>
+          </FFormItem>
           <Button block loading={isSubmitting} variant="solid" type="submit">
             {isSubmitting ? 'Submiting...' : 'Submit'}
           </Button>
-        </Form>
+        </FForm>
       ) : (
         <>{children}</>
       )}

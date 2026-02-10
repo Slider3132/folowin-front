@@ -1,3 +1,4 @@
+'use client';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import classNames from 'classnames';
 import { motion } from 'framer-motion';

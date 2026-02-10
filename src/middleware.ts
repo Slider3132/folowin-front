@@ -3,25 +3,15 @@ import { NextResponse, type NextRequest } from 'next/server';
 import appConfig from '@/configs/app.config';
 import {
   authRoutes as _authRoutes,
-  protectedRoutes as _protectedRoutes,
   publicRoutes as _publicRoutes,
 } from '@/configs/routes.config';
 import { COOKIES_KEY, REDIRECT_URL_KEY } from '@/constants/app.constant';
-import { HttpMethods, type RouteHandler } from '@/types/middleware';
-import {
-  buildRedirectUrl,
-  extractFullUrl,
-  hasRequiredRole,
-  routeUtils,
-} from './shared/utils';
+import { HttpMethods } from '@/types/middleware';
 
-const publicRouteUrls = Object.values(_publicRoutes).map((r) => r.url);
-const authRouteUrls = Object.values(_authRoutes).map((r) => r.url);
-const protectedRouteUrls = Object.values(_protectedRoutes).map((r) => r.url);
+const publicRoutes = Object.entries(_publicRoutes).map(([key]) => key);
+const authRoutes = Object.entries(_authRoutes).map(([key]) => key);
 
-function normalizePath(path: string): string {
-  return path.replace(/\/+$/, '') || '/';
-}
+const apiAuthPrefix = `${appConfig.apiPrefix}/auth`;
 
 function isUserAuthenticated(request: NextRequest): boolean {
   const accessToken = request.cookies.get(COOKIES_KEY.ACCESS_TOKEN)?.value;
@@ -29,94 +19,58 @@ function isUserAuthenticated(request: NextRequest): boolean {
   return !!(accessToken || refreshToken);
 }
 
-const handleAuthRoute: RouteHandler = (pathname, isSignedIn, nextUrl) => {
-  if (!routeUtils.isAuthRoute(pathname, authRouteUrls)) return undefined;
-
-  if (isSignedIn) {
-    return NextResponse.redirect(
-      new URL(appConfig.authenticatedEntryPath, nextUrl)
-    );
-  }
-
-  return undefined;
-};
-
-const handleProtectedRoute: RouteHandler = (pathname, isSignedIn, nextUrl) => {
-  // Skip if user is already authenticated
-  if (isSignedIn) return undefined;
-
-  // Skip auth routes - they should be handled by handleAuthRoute
-  if (routeUtils.isAuthRoute(pathname, authRouteUrls)) return undefined;
-
-  // Skip public routes
-  if (routeUtils.isPublicRoute(pathname, publicRouteUrls)) return undefined;
-
-  // Don't redirect if we're already on the login page to prevent loops
-  if (pathname === appConfig.unAuthenticatedEntryPath) return undefined;
-
-  const callbackUrl = extractFullUrl(nextUrl);
-
-  const redirectUrl = buildRedirectUrl(
-    `${nextUrl.origin}${appConfig.unAuthenticatedEntryPath}`,
-    callbackUrl,
-    REDIRECT_URL_KEY
-  );
-
-  return NextResponse.redirect(redirectUrl);
-};
-
-/**
- * Handles role-based authorization for protected routes
- * TODO: Implement when role-based access control is needed
- */
-const handleRoleBasedAuthorization: RouteHandler = (
-  pathname,
-  _isSignedIn,
-  nextUrl,
-  userRoles = []
-) => {
-  // Skip access-denied page to prevent redirect loops
-  if (pathname === '/access-denied') return undefined;
-
-  const routeMeta = _protectedRoutes[pathname];
-  const requiredRoles = routeMeta?.authority ?? [];
-
-  // Check if user has required roles
-  if (!hasRequiredRole(userRoles, requiredRoles)) {
-    return NextResponse.redirect(new URL('/access-denied', nextUrl));
-  }
-
-  return undefined;
-};
-
 export default function middleware(req: NextRequest) {
-  // Skip OPTIONS requests for CORS preflight
   if (req.method === HttpMethods.OPTIONS) {
     return NextResponse.next();
   }
 
   const { nextUrl } = req;
-  const pathname = normalizePath(nextUrl.pathname);
+  const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
+  const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
+  const isAuthRoute = authRoutes.includes(nextUrl.pathname);
+
   const isSignedIn = isUserAuthenticated(req);
 
-  // Since API routes are excluded from matcher, we only need to handle page routes
-  const handlers = [
-    () => handleAuthRoute(pathname, isSignedIn, nextUrl),
-    () => handleProtectedRoute(pathname, isSignedIn, nextUrl),
-  ];
+  if (isApiAuthRoute) return;
 
-  for (const handler of handlers) {
-    const response = handler();
-    if (response) return response;
+  if (isAuthRoute) {
+    if (isSignedIn) {
+      return Response.redirect(
+        new URL(appConfig.authenticatedEntryPath, nextUrl)
+      );
+    }
+    return;
   }
 
-  // Allow request to continue
+  if (!isSignedIn && !isPublicRoute) {
+    let callbackUrl = nextUrl.pathname;
+    if (nextUrl.search) {
+      callbackUrl += nextUrl.search;
+    }
+
+    return Response.redirect(
+      new URL(
+        `${appConfig.unAuthenticatedEntryPath}?${REDIRECT_URL_KEY}=${callbackUrl}`,
+        nextUrl
+      )
+    );
+  }
+  // if (isSignedIn && nextUrl.pathname !== '/access-denied') {
+  //   const routeMeta = protectedRoutes[nextUrl.pathname];
+  //   // const includedRole = routeMeta?.authority.some((role) =>
+  //   //   req.auth?.user?.authority.includes(role)
+  //   // );
+  //   if (!includedRole) {
+  //     return Response.redirect(new URL('/access-denied', nextUrl));
+  //   }
+  // }
+
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    '/(dashboard|profile|settings)/:path*',
+    '/(dashboard|profile|settings|orders|customers)/:path*',
     '/(sign-in|sign-up|forgot-password|reset-password|otp-verification)',
     '/',
   ],

@@ -1,6 +1,6 @@
 import { API } from '@/configs/api.endpoints.config';
 import { apiClient } from '@/http';
-import type { User } from '@/modules/users/types';
+import type { User } from '$types';
 
 export const userService = {
   getMe: () => apiClient.get<User>(API.USER.PROFILE),

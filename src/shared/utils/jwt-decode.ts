@@ -1,11 +1,11 @@
 // src/utils/jwt-decode.ts
 
-import { Roles } from '@/modules/users';
+import { UserRole } from '$types';
 
 interface JWTPayload {
   sub?: string;
   email?: string;
-  roles?: Roles[];
+  roles?: UserRole[];
   authority?: string[];
   exp?: number;
   iat?: number;
@@ -31,8 +31,10 @@ export function decodeJWT(token: string): JWTPayload | null {
   }
 }
 
-export function getRolesFromToken(token: string): Roles[] {
+export function getRolesFromToken(token: string): UserRole[] {
   const payload = decodeJWT(token);
+  console.log({ getRolesFromToken: payload });
+
   return payload?.roles ?? [];
 }
 

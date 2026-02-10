@@ -14,6 +14,17 @@ export async function getRefreshTokenFromCookie(): Promise<string | undefined> {
   return cookieStore.get(COOKIES_KEY.REFRESH_TOKEN)?.value;
 }
 
+export async function getServerToken(
+  tokenType: keyof Pick<typeof COOKIES_KEY, 'ACCESS_TOKEN' | 'REFRESH_TOKEN'>
+): Promise<string | undefined> {
+  try {
+    const cookieStore = await cookies();
+    return cookieStore.get(COOKIES_KEY[tokenType])?.value;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Server action для обновления токенов
  */

@@ -1,6 +1,9 @@
 const AUTH = `/api/auth`;
 const USER = `/api/users`;
 const ORDER = `/api/orders`;
+const CATEGORY = `/api/categories`;
+const MEDIA = `/api/media`;
+
 export const API = {
   AUTH: {
     BASE: AUTH,
@@ -20,4 +23,20 @@ export const API = {
     BASE: ORDER,
     BY_ID: (id: string) => `${ORDER}/${id}`,
   },
+  CATEGORY: {
+    BASE: CATEGORY,
+    BY_ID: (id: string) => `${CATEGORY}/${id}`,
+    TREE: `${CATEGORY}/tree`,
+    TREE_CASCADE: `${CATEGORY}/tree/cascade`,
+    BY_SLUG: (slug: string) => `${CATEGORY}/slug/${slug}`,
+    CHILDREN: (id: string) => `${CATEGORY}/${id}/children`,
+    PRODUCTS: (id: string) => `${CATEGORY}/${id}/products`,
+  },
+  MEDIA: {
+    BASE: MEDIA,
+    UPLOAD_CATEGORY: (id: string) => `${MEDIA}/upload/category/${id}`,
+    DELETE: (id: string) => `${MEDIA}/${id}`,
+    GET_FILE: (url: string) => `${process.env.NEXT_PUBLIC_API_URL}${url}`,
+  },
 };
+
