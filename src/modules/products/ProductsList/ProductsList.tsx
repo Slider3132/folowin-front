@@ -1,286 +1,248 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { AdaptiveCard, ConfirmDialog, Container, TreeTable } from '$components/shared';
+import type { OnSortParam } from '$components/shared/DataTable';
+import { Button, Input } from '$components/ui';
+import Select from '$components/ui/Select';
+import useTheme from '$hooks/useTheme';
+import { useCategories } from '@/modules/categories/hooks/useCategories';
+import useDebounceValue from '@/shared/hooks/useDebounceValue';
+import { AvailabilityStatus, Product, ProductStatus, ProductVariant } from '@/types/products';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import {
-  useReactTable,
-  getCoreRowModel,
-  getSortedRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  flexRender,
-  type ColumnDef,
-  type SortingState,
-  type ColumnFiltersState,
-} from '@tanstack/react-table';
-import { TbEdit, TbTrash, TbPlus, TbSearch } from 'react-icons/tb';
-import { Button, Input, Tag, Card } from '$components/ui';
-import { Loading } from '$components/shared';
-import { useProducts, useDeleteProduct } from '../hooks/useProducts';
-import type { Product } from '@/types/products';
+import { useCallback, useEffect, useState } from 'react';
+import { TbPlus, TbSearch } from 'react-icons/tb';
+import { useProductColumns } from '../hooks/useProductColumns';
+import { useDeleteProduct, useProducts, useUpdateProduct } from '../hooks/useProducts';
+import { useProductStore } from '../store/productStore';
 
 export const ProductsList = () => {
   const router = useRouter();
-  const { data: products, isLoading } = useProducts();
-  const { mutate: deleteProduct } = useDeleteProduct();
+  const t = useTranslations('products.list');
+  const tMessages = useTranslations('products.messages');
 
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [globalFilter, setGlobalFilter] = useState('');
+  // Store state
+  const page = useProductStore((state) => state.page);
+  const pageSize = useProductStore((state) => state.limit);
+  const search = useProductStore((state) => state.search);
+  const status = useProductStore((state) => state.status);
+  const availability = useProductStore((state) => state.availability);
+  const categoryId = useProductStore((state) => state.categoryId);
+  const sortBy = useProductStore((state) => state.sortBy);
+  const sortOrder = useProductStore((state) => state.order);
+  const expanded = useProductStore((state) => state.expanded);
 
-  const columns = useMemo<ColumnDef<Product>[]>(
-    () => [
-      {
-        id: 'name',
-        accessorKey: 'name',
-        header: 'Название',
-        cell: ({ row }) => (
-          <div>
-            <div className="font-medium text-gray-900 dark:text-gray-100">
-              {row.original.name}
-            </div>
-            {row.original.sku && (
-              <div className="text-sm text-gray-500">
-                SKU: {row.original.sku}
-              </div>
-            )}
-          </div>
-        ),
-      },
-      {
-        id: 'category',
-        accessorFn: (row) => row.category?.name,
-        header: 'Категорія',
-        cell: ({ row }) =>
-          row.original.category?.name ? (
-            <Tag className="bg-blue-100 dark:bg-blue-500/20 border-blue-200 dark:border-blue-500/20 text-blue-600 dark:text-blue-400">
-              {row.original.category.name}
-            </Tag>
-          ) : (
-            <span className="text-gray-400">—</span>
-          ),
-      },
-      {
-        id: 'variants',
-        header: 'Варианты',
-        cell: ({ row }) => (
-          <div className="text-sm">
-            {row.original.variants?.length || 0} вариант(ов)
-          </div>
-        ),
-      },
-      {
-        id: 'price',
-        header: 'Ціна',
-        cell: ({ row }) => {
-          const firstVariant = row.original.variants?.[0];
-          return firstVariant ? (
-            <div className="font-medium">
-              {firstVariant.price.toLocaleString('uk-UA')} ₴
-            </div>
-          ) : (
-            '-'
-          );
-        },
-      },
-      {
-        id: 'stock',
-        header: 'Остаток',
-        cell: ({ row }) => {
-          const totalStock = row.original.variants?.reduce(
-            (sum, v) => sum + v.stock,
-            0
-          );
-          return (
-            <div
-              className={`font-medium ${
-                (totalStock || 0) > 0 ? 'text-green-600' : 'text-red-600'
-              }`}
-            >
-              {totalStock || 0}
-            </div>
-          );
-        },
-      },
-      {
-        id: 'status',
-        accessorKey: 'isActive',
-        header: 'Статус',
-        cell: ({ row }) => (
-          <Tag
-            className={
-              row.original.isActive
-                ? 'bg-emerald-100 dark:bg-emerald-500/20 border-emerald-200 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                : 'bg-gray-100 dark:bg-gray-500/20 border-gray-200 dark:border-gray-500/20 text-gray-600 dark:text-gray-400'
-            }
-          >
-            <span className="capitalize font-semibold">
-              {row.original.isActive ? 'Активний' : 'Неактивний'}
-            </span>
-          </Tag>
-        ),
-      },
-      {
-        id: 'actions',
-        header: 'Действия',
-        cell: ({ row }) => (
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="plain"
-              icon={<TbEdit />}
-              onClick={() => router.push(`/products/${row.original.id}`)}
-            />
-            <Button
-              size="sm"
-              variant="plain"
-              className="text-red-600 hover:text-red-700"
-              icon={<TbTrash />}
-              onClick={() => {
-                if (confirm('Вы уверены, что хотите удалить этот товар?')) {
-                  deleteProduct(row.original.id);
-                }
-              }}
-            />
-          </div>
-        ),
-      },
-    ],
-    [router, deleteProduct]
-  );
+  // Store actions
+  const setPage = useProductStore((state) => state.setPage);
+  const setPageSize = useProductStore((state) => state.setLimit);
+  const setSearch = useProductStore((state) => state.setSearch);
+  const setFilter = useProductStore((state) => state.setFilter);
+  const setSort = useProductStore((state) => state.setSort);
+  const setExpanded = useProductStore((state) => state.setExpanded);
+  
+  const sideNavCollapse = useTheme((state) => state.layout.sideNavCollapse);
 
-  const table = useReactTable({
-    data: products || [],
-    columns,
-    state: {
-      sorting,
-      columnFilters,
-      globalFilter,
-    },
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    onGlobalFilterChange: setGlobalFilter,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
-      pagination: {
-        pageSize: 10,
-      },
-    },
+  // Local state for search input to allow debouncing
+  const [searchTerm, setSearchTerm] = useState(search);
+  const debouncedSearch = useDebounceValue(searchTerm, 500);
+
+  // Sync debounced search with store
+  useEffect(() => {
+    // Only update if changed to avoid loops
+    if (debouncedSearch !== search) {
+      setSearch(debouncedSearch);
+    }
+  }, [debouncedSearch, search, setSearch]);
+
+  // Fetch categories for filter
+  const { data: categoriesData } = useCategories({ limit: 100, page: 1 });
+  const categoriesOptions = categoriesData?.data?.map(c => ({ label: c.name, value: c.id })) || [];
+
+  const statusOptions = [
+    { label: t('status.ALL'), value: '' }, // Need to handle empty string as 'All'
+    ...Object.values(ProductStatus).map(s => ({ label: t(`status.${s}`), value: s }))
+  ];
+
+  const availabilityOptions = [
+    { label: t('availability.ALL'), value: '' },
+    ...Object.values(AvailabilityStatus).map(s => ({ label: t(`availability.${s}`), value: s }))
+  ];
+
+  // Data fetching
+  const { data: productsData, isLoading } = useProducts({
+    page,
+    limit: pageSize,
+    search: search || undefined,
+    status: status || undefined,
+    availability: availability || undefined,
+    categoryId: categoryId || undefined,
   });
 
-  if (isLoading) {
-    return <Loading loading />;
-  }
+  const products = productsData?.data || [];
+  const total = productsData?.total || 0;
 
-  return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Товары
-          </h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            Управление каталогом товаров
-          </p>
-        </div>
-        <Button icon={<TbPlus />} onClick={() => router.push('/products/new')}>
-          Добавить товар
-        </Button>
-      </div>
+  // Mutations
+  const { mutate: deleteProduct, isPending: isDeleting } = useDeleteProduct();
+  const { mutate: updateProduct } = useUpdateProduct();
 
-      {/* Search */}
-      <Card>
-        <div className="p-4">
-          <Input
+  // Actions handlers
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const handleEdit = useCallback(
+    (product: Product) => {
+      router.push(`/products/${product.id}`);
+    },
+    [router]
+  );
+
+  const handleDelete = useCallback((product: Product) => {
+    setDeleteId(product.id);
+  }, []);
+
+  const handleConfirmDelete = useCallback(() => {
+    if (deleteId) {
+      deleteProduct(deleteId, {
+        onSuccess: () => setDeleteId(null),
+      });
+    }
+  }, [deleteId, deleteProduct]);
+
+  const handleCancelDelete = useCallback(() => {
+    setDeleteId(null);
+  }, []);
+
+  // Columns
+  const columns = useProductColumns({
+    t,
+    onEdit: handleEdit,
+    onDelete: handleDelete,
+  });
+
+  // Table handlers
+  const handlePaginationChange = useCallback((newPage: number) => {
+    setPage(newPage);
+  }, [setPage]);
+
+  const handleSelectChange = useCallback((value: number) => {
+    setPageSize(value);
+  }, [setPageSize]);
+
+  const handleSort = useCallback((sort: OnSortParam) => {
+    const key = sort.key as string;
+    if (key) {
+        setSort(key, sort.order === 'asc' ? 'ASC' : 'DESC');
+    }
+  }, [setSort]);
+  
+  const content = (
+    <AdaptiveCard className="h-full" bodyClass="h-full flex flex-col p-4 gap-4">
+      <div className="flex flex-col gap-4 shrink-0">
+        <div className="flex items-center justify-between">
+          <h3 className="shrink-0">{t('title')}</h3>
+          <Button 
+            className="shrink-0"
+            variant="solid"
             size="sm"
-            placeholder="Поиск по названию, SKU..."
-            prefix={<TbSearch />}
-            value={globalFilter}
-            onChange={(e) => setGlobalFilter(e.target.value)}
+            icon={<TbPlus className="text-xl" />} 
+            onClick={() => router.push('/products/new')}
           />
         </div>
-      </Card>
-
-      {/* Table */}
-      <Card>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              {table.getHeaderGroups().map((headerGroup) => (
-                <tr
-                  key={headerGroup.id}
-                  className="border-b border-gray-200 dark:border-gray-700"
-                >
-                  {headerGroup.headers.map((header) => (
-                    <th
-                      key={header.id}
-                      className="px-4 py-3 text-left text-sm font-medium text-gray-700 dark:text-gray-300"
-                    >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
-              {table.getRowModel().rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-4 py-3">
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div>
+            <Input
+                className="w-full"
+                size="sm"
+                placeholder={t('searchPlaceholder')}
+                suffix={<TbSearch className="text-lg" />}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+            />
         </div>
-
-        {/* Pagination */}
-        <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 dark:border-gray-700">
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            Показано {table.getRowModel().rows.length} из{' '}
-            {table.getPrePaginationRowModel().rows.length} записей
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="plain"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-            >
-              Назад
-            </Button>
-            <span className="text-sm text-gray-600 dark:text-gray-400">
-              Страница {table.getState().pagination.pageIndex + 1} из{' '}
-              {table.getPageCount()}
-            </span>
-            <Button
-              size="sm"
-              variant="plain"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-            >
-              Вперед
-            </Button>
-          </div>
+        <div className="flex flex-wrap gap-4 justify-end">
+              <div className="min-w-[150px]">
+                  <Select<{ label: string; value: string }>
+                      size="sm"
+                      placeholder={t('status.title')}
+                      options={statusOptions}
+                      value={statusOptions.find(o => o.value === status)}
+                      onChange={(option: { value: string } | null) => {
+                          setFilter('status', option?.value || '');
+                      }}
+                      isClearable
+                  />
+              </div>
+              <div className="min-w-[150px]">
+                  <Select<{ label: string; value: string }>
+                      size="sm"
+                      placeholder={t('availability.title')}
+                      options={availabilityOptions}
+                      value={availabilityOptions.find(o => o.value === availability)}
+                      onChange={(option: { value: string } | null) => {
+                          setFilter('availability', option?.value || '');
+                      }}
+                      isClearable
+                  />
+              </div>
+              <div className="min-w-[150px]">
+                  <Select<{ label: string; value: string }>
+                      size="sm"
+                      placeholder={t('category.title')}
+                      options={categoriesOptions}
+                      value={categoriesOptions.find(o => o.value === categoryId)}
+                      onChange={(option: { value: string } | null) => {
+                           setFilter('categoryId', option?.value || '');
+                      }}
+                      isClearable
+                  />
+              </div>
         </div>
-      </Card>
-    </div>
+      </div>
+      <div className="flex-1 min-h-0">
+          <TreeTable
+            getRowId={(row: Product | ProductVariant) => row.id}
+            columns={columns}
+            data={products}
+            loading={isLoading}
+            noData={!products.length}
+            pagingData={{
+              total,
+              pageIndex: page,
+              pageSize: pageSize,
+            }}
+            onPaginationChange={handlePaginationChange}
+            onSelectChange={handleSelectChange}
+            onSort={handleSort}
+            expanded={expanded}
+            onExpandedChange={setExpanded}
+            getSubRows={(row: Product | ProductVariant) => (row as Product).variants}
+          />
+      </div>
+    </AdaptiveCard>
+  );
+
+  return (
+    <>
+      {sideNavCollapse ? (
+        <Container className="h-[calc(100vh-120px)]">
+            {content}
+        </Container>
+      ) : (
+        <div className="w-full px-4 h-[calc(100vh-120px)]">
+            {content}
+        </div>
+      )}
+
+      <ConfirmDialog
+        isOpen={!!deleteId}
+        type="danger"
+        title={t('actions.delete')} 
+        onClose={handleCancelDelete}
+        onRequestClose={handleCancelDelete}
+        onCancel={handleCancelDelete}
+        onConfirm={handleConfirmDelete}
+        confirmButtonProps={{ loading: isDeleting }}
+      >
+        <p>{tMessages('deleteConfirm')}</p>
+      </ConfirmDialog>
+    </>
   );
 };

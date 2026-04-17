@@ -3,6 +3,7 @@ const USER = `/api/users`;
 const ORDER = `/api/orders`;
 const CATEGORY = `/api/categories`;
 const MEDIA = `/api/media`;
+const PRODUCT = `/api/products`;
 
 export const API = {
   AUTH: {
@@ -37,6 +38,13 @@ export const API = {
     UPLOAD_CATEGORY: (id: string) => `${MEDIA}/upload/category/${id}`,
     DELETE: (id: string) => `${MEDIA}/${id}`,
     GET_FILE: (url: string) => `${process.env.NEXT_PUBLIC_API_URL}${url}`,
+  },
+  PRODUCT: {
+    BASE: PRODUCT,
+    BY_ID: (id: string) => `${PRODUCT}/${id}`,
+    VARIANTS: (id: string) => `${PRODUCT}/${id}/variants`,
+    VARIANT_BY_ID: (productId: string, variantId: string) =>
+      `${PRODUCT}/${productId}/variants/${variantId}`,
   },
 };
 

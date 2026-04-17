@@ -1,18 +1,26 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type {
+    CreateProductRequest,
+    CreateProductVariantRequest,
+    UpdateProductRequest,
+    UpdateProductVariantRequest,
+} from '@/types/products';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { productKeys } from '../queryKeys';
 import { productsService } from '../services/products.service';
-import type {
-  CreateProductRequest,
-  CreateProductVariantRequest,
-  UpdateProductRequest,
-  UpdateProductVariantRequest,
-} from '@/types/products';
 
 // Список всех товаров
-export const useProducts = () => {
+export const useProducts = (params?: {
+  page: number;
+  limit: number;
+  search?: string;
+  status?: string;
+  availability?: string;
+  categoryId?: string;
+}) => {
   return useQuery({
-    queryKey: productKeys.lists(),
-    queryFn: () => productsService.getAll(),
+    queryKey: productKeys.list(params),
+    queryFn: () => productsService.getAll(params),
+    placeholderData: keepPreviousData,
   });
 };
 

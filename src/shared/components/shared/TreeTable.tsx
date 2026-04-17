@@ -66,6 +66,7 @@ type TreeTableProps<T> = {
   onExpandedChange?: (updater: ExpandedState | ((old: ExpandedState) => ExpandedState)) => void;
   noDataText?: string;
   ref?: Ref<TreeTableResetHandle | HTMLTableElement>;
+  getSubRows?: (row: T) => T[] | undefined;
 } & TableProps;
 
 type CheckBoxChangeEvent = ChangeEvent<HTMLInputElement>;
@@ -146,6 +147,7 @@ function TreeTable<T>(props: TreeTableProps<T>) {
     onExpandedChange,
     getRowId,
     noDataText,
+    getSubRows,
     ...rest
   } = props;
 
@@ -248,7 +250,7 @@ function TreeTable<T>(props: TreeTableProps<T>) {
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
-    getSubRows: (row: any) => row.children, // Default assumption
+    getSubRows: props.getSubRows || ((row: any) => row.children),
     manualPagination: true,
     manualSorting: true,
     getRowId: getRowId as any,

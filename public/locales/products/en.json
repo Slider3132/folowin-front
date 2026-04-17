@@ -34,23 +34,41 @@
     "searchPlaceholder": "Search by name, SKU...",
     "columns": {
       "name": "Name",
+      "thumbnail": "Image",
       "category": "Category",
       "variants": "Variants",
       "price": "Price",
       "stock": "Stock",
       "status": "Status",
+      "availability": "Availability",
       "actions": "Actions"
     },
     "status": {
-      "active": "Active",
-      "inactive": "Inactive"
+      "title": "Status",
+      "ALL": "All Statuses",
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived",
+      "HIDDEN": "Hidden"
     },
-    "pagination": {
-      "showing": "Showing {count} of {total} records",
-      "page": "Page {current} of {total}",
-      "prev": "Previous",
-      "next": "Next"
+    "availability": {
+      "title": "Availability",
+      "ALL": "All Availability",
+      "IN_STOCK": "In Stock",
+      "OUT_OF_STOCK": "Out of Stock",
+      "PRE_ORDER": "Pre-order",
+      "ON_DEMAND": "On Demand"
     },
-    "variantsCount": "{count} variant(s)"
+    "category": {
+        "title": "Category",
+        "ALL": "All Categories"
+    },
+    "variantsCount": "{count} variant(s)",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "copySku": "Copy SKU"
+    },
+    "empty": "No products found"
   }
 }

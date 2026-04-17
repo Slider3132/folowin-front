@@ -1,18 +1,27 @@
 import { apiClient } from '$http';
 import { API } from '@/configs/api.endpoints.config';
 import type {
-  Product,
-  ProductVariant,
-  CreateProductRequest,
-  UpdateProductRequest,
-  CreateProductVariantRequest,
-  UpdateProductVariantRequest,
+    CreateProductRequest,
+    CreateProductVariantRequest,
+    Product,
+    ProductVariant,
+    UpdateProductRequest,
+    UpdateProductVariantRequest,
 } from '@/types/products';
 
 export const productsService = {
   // Products
-  async getAll(): Promise<Product[]> {
-    return apiClient.get<Product[]>(API.PRODUCT.BASE);
+  async getAll(params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    status?: string;
+    availability?: string;
+    categoryId?: string;
+  }): Promise<{ data: Product[]; total: number }> {
+    return apiClient.get<{ data: Product[]; total: number }>(API.PRODUCT.BASE, {
+      params,
+    });
   },
 
   async getOne(id: string): Promise<Product> {
