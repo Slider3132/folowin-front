@@ -1,0 +1,74 @@
+{
+  "moduleTitle": "Товари",
+  "overview": {
+    "title": "Огляд",
+    "name": "Назва",
+    "sku": "SKU",
+    "description": "Опис",
+    "category": "Категорія",
+    "isActive": "Активний",
+    "minOrderQuantity": "Мінімальна кількість замовлення",
+    "orderStep": "Крок замовлення"
+  },
+  "variant": {
+    "title": "Варіант за замовчуванням",
+    "sku": "SKU варіанта",
+    "price": "Ціна",
+    "stock": "Залишок"
+  },
+  "actions": {
+    "create": "Створити товар",
+    "edit": "Редагувати товар",
+    "delete": "Видалити товар",
+    "view": "Переглянути товар"
+  },
+  "messages": {
+    "success": "Операція успішна",
+    "error": "Сталася помилка",
+    "deleteConfirm": "Ви впевнені, що хочете видалити цей товар?"
+  },
+  "list": {
+    "title": "Товари",
+    "subtitle": "Управління каталогом товарів",
+    "addProduct": "Додати товар",
+    "searchPlaceholder": "Пошук за назвою, SKU...",
+    "columns": {
+      "name": "Назва",
+      "thumbnail": "Фото",
+      "category": "Категорія",
+      "variants": "Варіанти",
+      "price": "Ціна",
+      "stock": "Залишок",
+      "status": "Статус",
+      "availability": "Наявність",
+      "actions": "Дії"
+    },
+    "status": {
+      "title": "Статус",
+      "ALL": "Всі статуси",
+      "DRAFT": "Чернетка",
+      "ACTIVE": "Активний",
+      "ARCHIVED": "Архівний",
+      "HIDDEN": "Прихований"
+    },
+    "availability": {
+      "title": "Наявність",
+      "ALL": "Вся наявність",
+      "IN_STOCK": "В наявності",
+      "OUT_OF_STOCK": "Немає в наявності",
+      "PRE_ORDER": "Передзамовлення",
+      "ON_DEMAND": "Під замовлення"
+    },
+    "category": {
+        "title": "Категорія",
+        "ALL": "Всі категорії"
+    },
+    "variantsCount": "{count} варіант(ів)",
+    "actions": {
+      "edit": "Редагувати",
+      "delete": "Видалити",
+      "copySku": "Копіювати SKU"
+    },
+    "empty": "Товарів не знайдено"
+  }
+}

@@ -1,94 +1,86 @@
 // src/http/clients/server-external.ts
-import { COOKIES_KEY } from '@/constants/app.constant';
-import { normalizeAxiosError } from '@/http/error-utils';
-import type { ExtConfig } from '@/http/types';
-import axios, { type AxiosError } from 'axios';
-import { cookies } from 'next/headers';
 
-import { API } from '@/configs/api.routes.config';
-import { HttpClient } from '../HttpClient';
+import { API } from '@/configs/api.endpoints.config';
+import { getServerToken } from '@/modules/auth/server/actions/auth.actions';
 
-const serverExternal = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
-  withCredentials: false,
-  timeout: 30000,
-  headers: { 'Content-Type': 'application/json' },
-});
+export class ServerClient {
+  private baseUrl: string;
 
-// Server-side token utilities
-async function getServerToken(
-  tokenType: keyof Pick<typeof COOKIES_KEY, 'ACCESS_TOKEN' | 'REFRESH_TOKEN'>
-): Promise<string | undefined> {
-  try {
-    const cookieStore = await cookies();
-    return cookieStore.get(COOKIES_KEY[tokenType])?.value;
-  } catch {
-    return undefined;
+  constructor(baseUrl: string) {
+    this.baseUrl = baseUrl;
+  }
+
+  async request<T>(
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    url: string,
+    options: RequestInit = {}
+  ): Promise<T> {
+    const token = (await getServerToken('ACCESS_TOKEN')) || '';
+    const response = await this.makeRequest<T>(method, url, token, options);
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await this.refreshToken();
+        return this.request<T>(method, url, options);
+      }
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return response.json();
+  }
+
+  private async makeRequest<T>(
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    url: string,
+    token: string,
+    options: RequestInit
+  ): Promise<Response> {
+    return fetch(`${this.baseUrl}${url}`, {
+      ...options,
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+    });
+  }
+
+  private async refreshToken(): Promise<void> {
+    const response = await fetch(`${process.env.NEXT_URL}${API.AUTH.REFRESH}`);
+
+    if (!response.ok) {
+      throw response.status;
+    }
+
+    const { success } = await response.json();
+
+    return success;
+  }
+
+  async get<T>(url: string, options: RequestInit = {}): Promise<T> {
+    return this.request<T>('GET', url, options);
+  }
+
+  async post<T>(url: string, body: any, options: RequestInit = {}): Promise<T> {
+    return this.request<T>('POST', url, {
+      ...options,
+      body: JSON.stringify(body),
+    });
+  }
+
+  async put<T>(url: string, body: any, options: RequestInit = {}): Promise<T> {
+    return this.request<T>('PUT', url, {
+      ...options,
+      body: JSON.stringify(body),
+    });
+  }
+
+  async delete<T>(url: string, options: RequestInit = {}): Promise<T> {
+    return this.request<T>('DELETE', url, options);
   }
 }
 
-serverExternal.interceptors.request.use(async (config) => {
-  const token = await getServerToken('ACCESS_TOKEN');
-  console.log('serverExternal.interceptors.request');
-
-  console.log({ token });
-
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-serverExternal.interceptors.response.use(
-  (response) => response,
-  async (error: AxiosError) => {
-    console.log({ error });
-
-    const original = error.config as ExtConfig | undefined;
-    const status = error.response?.status;
-    const url = original?.url || '';
-
-    // 401: пытаемся обновить токены и повторить запрос
-    if (
-      status === 401 &&
-      original &&
-      !original._retried &&
-      !url.includes('/auth/') // не для auth endpoints
-    ) {
-      try {
-        original._retried = true;
-        const refreshToken = await getServerToken('REFRESH_TOKEN');
-        if (!refreshToken) {
-          throw new Error('No refresh token');
-        }
-
-        const refreshResponse = await serverExternal.post(
-          API.AUTH.REFRESH,
-          undefined,
-          {
-            headers: {
-              Authorization: `Bearer ${refreshToken}`,
-              'Content-Type': 'application/json',
-            },
-          }
-        );
-
-        const { accessToken: newAccessToken } = refreshResponse.data;
-
-        if (original.headers) {
-          original.headers.Authorization = `Bearer ${newAccessToken}`;
-        }
-
-        return serverExternal(original);
-      } catch {
-        return Promise.reject(normalizeAxiosError(error));
-      }
-    }
-
-    return Promise.reject(normalizeAxiosError(error));
-  }
+export const serverClient = new ServerClient(
+  `${process.env.NEXT_PUBLIC_API_URL}`
 );
-
-export const serverClient = new HttpClient(serverExternal);
-
-export default serverExternal;

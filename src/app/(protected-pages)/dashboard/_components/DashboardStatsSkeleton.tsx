@@ -1,5 +1,5 @@
 // Skeleton компонент для loading состояния
-import Skeleton from '@/components/ui/Skeleton';
+import Skeleton from '$components/ui/Skeleton';
 
 export default function DashboardStatsSkeleton() {
   return (

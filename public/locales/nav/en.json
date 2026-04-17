@@ -1,0 +1,35 @@
+{
+  "dashboard": "Analytics",
+  "managers": "Management",
+  "orders": "Orders",
+  "customers": {
+    "title": "Customers",
+    "list": "List",
+    "edit": "Edit",
+    "new": "Add",
+    "details": "Details",
+    "desc": "Customer management",
+    "listDesc": "List of all customers",
+    "editDesc": "Edit customer information",
+    "newDesc": "Add new customer",
+    "detailsDesc": "Customer details"
+  },
+  "products": {
+    "title": "Products",
+    "list": "All products",
+    "new": "Add product",
+    "edit": "Edit product",
+    "desc": "Product catalog",
+    "listDesc": "List of all products",
+    "newDesc": "Add new product"
+  },
+  "categories": {
+    "title": "Categories",
+    "list": "All categories",
+    "new": "Add category",
+    "edit": "Edit category",
+    "desc": "Category management",
+    "listDesc": "List of all categories",
+    "newDesc": "Add new category"
+  }
+}

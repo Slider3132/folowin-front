@@ -1,4 +1,7 @@
-import { refreshTokensFromCookie } from '@/server/actions/auth';
+import {
+  clearTokensFromCookies,
+  refreshTokensFromCookie,
+} from '@/modules/auth/server/actions/auth.actions';
 import { NextRequest, NextResponse } from 'next/server';
 
 /**
@@ -10,6 +13,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const result = await refreshTokensFromCookie();
 
     if (!result.success) {
+      clearTokensFromCookies();
       return NextResponse.json(
         { error: result.error || 'Refresh failed' },
         { status: 401 }

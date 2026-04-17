@@ -1,0 +1,55 @@
+{
+  "edit": {
+    "title": "Edit category"
+  },
+  "create": {
+    "title": "Create category"
+  },
+  "form": {
+    "mainSection": {
+      "title": "Basic information"
+    },
+    "fields": {
+      "name": "Category name",
+      "description": "Description",
+      "parent": "Parent category",
+      "isActive": "Active",
+      "sortOrder": "Sort order",
+      "icon": "Icon"
+    },
+    "placeholders": {
+      "name": "Enter category name",
+      "description": "Enter category description",
+      "parent": "Select parent category (optional)",
+      "sortOrder": "Enter sort order",
+      "icon": "Enter icon class (e.g., fa-solid fa-home)"
+    },
+    "breadcrumbs": {
+      "list": "Categories",
+      "create": "Create",
+      "edit": "Edit"
+    },
+    "buttons": {
+      "create": "Create",
+      "update": "Update",
+      "discard": "Discard"
+    },
+    "messages": {
+      "createSuccess": "Category created!",
+      "updateSuccess": "Category updated!",
+      "error": "Error saving data!",
+      "discardChanges": "Changes discarded"
+    },
+    "sections": {
+      "hierarchy": "Hierarchy and Display",
+      "image": "Category Image"
+    },
+    "validation": {
+      "nameRequired": "Name is required"
+    },
+    "confirmDiscard": {
+      "title": "Discard changes",
+      "message": "Are you sure you want to discard changes? All unsaved data will be lost."
+    }
+  }
+}

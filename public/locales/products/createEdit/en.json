@@ -1,0 +1,67 @@
+{
+  "edit": {
+    "title": "Edit product"
+  },
+  "create": {
+    "title": "Create product"
+  },
+  "form": {
+    "mainSection": {
+      "title": "Basic information"
+    },
+    "variantSection": {
+      "title": "Default variant",
+      "description": "Create the main variant for this product. You can add more variants later."
+    },
+    "statusSection": {
+      "title": "Status"
+    },
+    "fields": {
+      "name": "Product name",
+      "sku": "SKU",
+      "description": "Description",
+      "category": "Category",
+      "isActive": "Active",
+      "minOrderQuantity": "Min. order quantity",
+      "orderStep": "Order step",
+      "variantSku": "Variant SKU",
+      "price": "Price",
+      "stock": "Stock"
+    },
+    "placeholders": {
+      "name": "Enter product name",
+      "sku": "Enter SKU (optional)",
+      "description": "Enter product description",
+      "category": "Select category",
+      "minOrderQuantity": "Enter min. quantity",
+      "orderStep": "Enter order step",
+      "variantSku": "Enter variant SKU",
+      "price": "Enter price",
+      "stock": "Enter stock quantity"
+    },
+    "buttons": {
+      "create": "Create",
+      "update": "Update",
+      "discard": "Discard"
+    },
+    "messages": {
+      "createSuccess": "Product created!",
+      "updateSuccess": "Product updated!",
+      "error": "Error saving data!",
+      "discardChanges": "Changes discarded"
+    },
+    "validation": {
+      "nameRequired": "Name is required",
+      "categoryRequired": "Select a category",
+      "minOrderQuantityMin": "Minimum 1",
+      "orderStepMin": "Minimum 1",
+      "variantSkuRequired": "Variant SKU is required",
+      "priceMin": "Price must be positive",
+      "stockMin": "Stock cannot be negative"
+    },
+    "confirmDiscard": {
+      "title": "Discard changes",
+      "message": "Are you sure you want to discard changes? All unsaved data will be lost."
+    }
+  }
+}

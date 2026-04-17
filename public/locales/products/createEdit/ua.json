@@ -1,0 +1,69 @@
+{
+  "edit": {
+    "title": "Редагування товару"
+  },
+  "create": {
+    "title": "Створення товару"
+  },
+  "form": {
+    "loading": "Завантаження...",
+    "error": "Помилка",
+    "mainSection": {
+      "title": "Основна інформація"
+    },
+    "variantSection": {
+      "title": "Варіант за замовчуванням",
+      "description": "Створіть основний варіант для цього товару. Ви зможете додати більше варіантів пізніше."
+    },
+    "statusSection": {
+      "title": "Статус"
+    },
+    "fields": {
+      "name": "Назва товару",
+      "sku": "SKU",
+      "description": "Опис",
+      "category": "Категорія",
+      "isActive": "Активний",
+      "minOrderQuantity": "Мінімальна кількість замовлення",
+      "orderStep": "Крок замовлення",
+      "variantSku": "SKU варіанта",
+      "price": "Ціна",
+      "stock": "Залишок на складі"
+    },
+    "placeholders": {
+      "name": "Введіть назву товару",
+      "sku": "Введіть SKU (необов'язково)",
+      "description": "Введіть опис товару",
+      "category": "Виберіть категорію",
+      "minOrderQuantity": "Введіть мінімальну кількість",
+      "orderStep": "Введіть крок замовлення",
+      "variantSku": "Введіть SKU варіанта",
+      "price": "Введіть ціну",
+      "stock": "Введіть кількість на складі"
+    },
+    "buttons": {
+      "create": "Створити",
+      "update": "Оновити",
+      "discard": "Скасувати"
+    },
+    "messages": {
+      "createSuccess": "Товар створено!",
+      "updateSuccess": "Товар оновлено!",
+      "error": "Помилка при збереженні даних!",
+      "discardChanges": "Зміни скасовано"
+    },
+    "validation": {
+      "nameRequired": "Назва обов'язкова",
+      "categoryRequired": "Виберіть категорію",
+      "minOrderQuantityMin": "Мінімум 1",
+      "orderStepMin": "Мінімум 1",
+      "variantSkuRequired": "SKU варіанта обов'язковий",
+      "priceMin": "Ціна має бути додатною",
+      "stockMin": "Залишок не може бути від'ємним"
+    },
+    "confirmDiscard": {
+      "title": "Скасувати зміни",
+      "message": "Ви впевнені, що хочете скасувати зміни? Усі незбережені дані будуть втрачені."
+    }
+  }
+}

@@ -1,6 +1,6 @@
-import { HttpClient } from './HttpClient';
 import external from './clients/external';
 import internal from './clients/internal';
+import { HttpClient } from './HttpClient';
 
 export const apiClient = new HttpClient(external); // для клиентских запросов
 export const bffClient = new HttpClient(internal); // для BFF слоя (Next.js API routes)

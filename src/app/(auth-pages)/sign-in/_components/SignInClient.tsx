@@ -1,14 +1,13 @@
 'use client';
 
-import type {
-  OnOauthSignInPayload,
-  OnSignInPayload,
-} from '@/components/auth/SignIn';
-import SignIn from '@/components/auth/SignIn';
 import appConfig from '@/configs/app.config';
 import { REDIRECT_URL_KEY } from '@/constants/app.constant';
-import handleOAuthSignIn from '@/server/actions/auth/handleOauthSignIn';
-import { authBffService } from '@/services/auth/AuthBffService';
+import SignIn, {
+  OnOauthSignInPayload,
+  OnSignInPayload,
+} from '@/modules/auth/components/SignIn';
+import { useSignIn } from '@/modules/auth/hooks';
+import handleOAuthSignIn from '@/modules/auth/server/actions/oauth-sign-in.action';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 const SignInClient = () => {
@@ -17,6 +16,8 @@ const SignInClient = () => {
   const callbackUrl =
     searchParams.get(REDIRECT_URL_KEY) || appConfig.authenticatedEntryPath;
 
+  const { mutateAsync: signIn, isPending } = useSignIn();
+
   const handleSignIn = async ({
     values,
     setSubmitting,
@@ -24,17 +25,15 @@ const SignInClient = () => {
   }: OnSignInPayload) => {
     setSubmitting(true);
     try {
-      await authBffService.signIn({
+      await signIn({
         email: values.email,
         password: values.password,
       });
-
-      setSubmitting(false);
       router.replace(callbackUrl);
     } catch (e) {
       console.log(e);
-
       setMessage('Something went wrong!');
+    } finally {
       setSubmitting(false);
     }
   };

@@ -1,4 +1,6 @@
 // src/http/clients/external.ts
+import { getAccessToken } from '$utils/cookie-tokens';
+import sleep from '$utils/sleep';
 import {
   calculateBackoffDelay,
   IDEMPOTENT_METHODS,
@@ -7,10 +9,9 @@ import {
 } from '@/http/error-utils';
 import { addMetaHeaders, isAuthEndpoint } from '@/http/request-utils';
 import type { ExtConfig } from '@/http/types';
-import { getAccessToken } from '@/utils/cookie-tokens';
-import sleep from '@/utils/sleep';
 import axios, { type AxiosError } from 'axios';
 
+import { API } from '@/configs/api.endpoints.config';
 import internal from './internal';
 
 const external = axios.create({
@@ -48,7 +49,7 @@ external.interceptors.response.use(
       !isAuthEndpoint(url)
     ) {
       try {
-        await internal.get('/auth/refresh');
+        await internal.get(API.AUTH.REFRESH);
 
         original._retried = true;
         return external.request(original);
